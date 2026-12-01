@@ -1,0 +1,71 @@
+{
+  "retrieved": "2026-11-20",
+  "yandex_station": {
+    "repository": "https://github.com/AlexxIT/YandexStation",
+    "commit": "5c460f6abd9ff88ffc72a3b53179d405a75f1ac4",
+    "files": {
+      "custom_components/yandex_station/config_flow.py": "9904f2d5d65efe8c20da9105ecf64253929ecd297c3b35257260e7ca1c16488d",
+      "custom_components/yandex_station/core/const.py": "f9cdcb353afe84b1215a0ad64cb4ee1efa54581da49ca8ee60ba98bdd18bc71e",
+      "custom_components/yandex_station/core/entity.py": "31f80097d43f653bad0edf7a67d3e4431609f96f4dc6802f6da07dd517af7e4e",
+      "custom_components/yandex_station/core/image.py": "7866d7f62e9546371d25dfa3be88e34731c971ae8d640ccd5a042e002670c7f8",
+      "custom_components/yandex_station/core/protobuf.py": "d7a27d7925a942ba2fcf697df8975dd2d84542e92d7e8101442e2f2ef820c6b4",
+      "custom_components/yandex_station/core/quasar_info.py": "02bf9bd7e94f7df65f13c05bbad454860a152c4bfdde9608ecaf100ddf45bb0f",
+      "custom_components/yandex_station/core/README.md": "1134b0ed1495c0d0aebba5c282bedbd022968192fc5e0c8d148b6270f176aa26",
+      "custom_components/yandex_station/core/stream.py": "8e3e4f1f5cc1205f3d588b64151b0ec2b6c7a6ecc8dae8d751d00b26f9afca58",
+      "custom_components/yandex_station/core/utils.py": "5256e7de8790a4aa163cde1bf6f4869cd9f63832b66798666daeddea6fea71b8",
+      "custom_components/yandex_station/core/yandex_glagol.py": "7e9cf6a7ffc793c89f30b369e0d7f99c4c7cc9d5df339939556655f94aea4b35",
+      "custom_components/yandex_station/core/yandex_music.py": "63f9d806108901729ef6d2a4b525867c32d4559e44c95f7665fca0b0426387e9",
+      "custom_components/yandex_station/core/yandex_quasar.py": "9b54fc240e0568a3c547ac966dcd8fbc9990454ab1d178590e94fe386d5b638f",
+      "custom_components/yandex_station/core/yandex_session.py": "6fca94784f47ccc6007f6dcb7bd4d7b64c202f6ca9a77b7f02b68a3d7f8fb4af",
+      "custom_components/yandex_station/core/yandex_station.py": "f242f6ea4b4e12c1a28b314bd9341c6c2e350d9ae08b0558d49ae291bb472344",
+      "custom_components/yandex_station/media_player.py": "7b5c6ed9c13c0b54d44f4b58ca4d1a2f2926af97a6c50ba5137c4c2d34db5981",
+      "LICENSE.md": "5262cf579bd93f2b949409a818bd61b6548b7b1002eb62f218884be545a776ae",
+      "README.md": "00b8503afd93b31d4fbb0992a2c0f7050bf1d3f024e4242416c0023031a113e5",
+      "tests/test_media_player.py": "48d1b0e117a7ba6d50efc572e31ca530b95d2ad72c1452ceaa0c2cb135daa029"
+    }
+  },
+  "qrcode": {
+    "repository": "https://github.com/kazuhikoarase/qrcode-generator",
+    "commit": "83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8"
+  },
+  "ca_bundle_sha256": "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285",
+  "queue_protocol": {
+    "repository": "https://github.com/MarshalX/yandex-music-api",
+    "commit": "9ca132e5c18a72aab779c1fc68c169380a9357d0",
+    "license": "LGPL-3.0",
+    "use": "Protocol interface research only; no implementation code copied",
+    "retrieved": "2026-11-22",
+    "files": {
+      "yandex_music/_client/queue.py": "685840224639163484961f6f607677dd4035d788dd545efba7a7b63351afde32",
+      "yandex_music/queue/queue.py": "216a1b698c4b5058b8906f46ae1a4f9f85a532848ea6331570a242019ceaf406",
+      "yandex_music/queue/queue_item.py": "741b99aea4a9db559e083be7fd28c2f6cc1954cb14719f49481386c4d83b9a9a",
+      "yandex_music/queue/context.py": "aed58872da83e0b3e3b28554c70fb6b7aaa56ce31373ee638066b54af3b77c10",
+      "yandex_music/landing/track_id.py": "f273ce3202199910167ee632e67c66ea6c238333165fe19236c73eabdbcd1d4f",
+      "yandex_music/base.py": "47707a9503ec454a878ede66a5b8a95d2187848b50435c8d4b77b73e83a0fffb",
+      "LICENSE": "a5681bf9b05db14d86776930017c647ad9e6e56ff6bbcfdf21e5848288dfaf1b"
+    }
+  },
+  "ynison": {
+    "repository": "https://github.com/MarshalX/yandex-music-api",
+    "commit": "9ca132e5c18a72aab779c1fc68c169380a9357d0",
+    "license": "LGPL-3.0",
+    "use": "Initial remote registration adapted in lib/ynison_probe.php (LGPL-3.0-only); other source consulted for protocol/schema",
+    "retrieved": "2026-11-22",
+    "files": {
+      "yandex_music/ynison/_base.py": "b4ea2af58f19092de552f3048360152b4b6560b272318ce1296a5ec7e0d378a3",
+      "yandex_music/ynison/messages.py": "43c8155c21065254778766e22b8c28fbe539e063c03353323b25808455091181",
+      "docs/source/ynison.md": "6a3d29fc79462993dd66d8404d635b057f2ced107b28bf7cbf47144446abb750",
+      "yandex_music/ynison/client.py": "b6f4322e568d4d83f54971d848b2e10c3aca28b2d0c54c02102b46927d77ecd2",
+      "yandex_music/ynison/_transport.py": "bab5fbe6bb429eb606b19b05dca192d39d2fad9dacdc0e7dd696d418fac66277",
+      "yandex_music/ynison/models/ynison_redirect.py": "7712302b4d0b00885b47fc0b9d8872dcd978451a4a96812cd4377e5f1ecc3a73",
+      "yandex_music/ynison/models/ynison_state.py": "37961787fc612c9c31684187eed96847b6b21e09b8c0b0d1f94948d8672fffe4"
+    }
+  },
+  "php_ssl_research": {
+    "repository": "https://github.com/php/php-src",
+    "tag": "php-5.3.6",
+    "file": "ext/openssl/openssl.c",
+    "sha256": "4cbd6db19ebe7dd7ed1b15fc16d61b392ae3b0b8d76d73b1a5382cfa50142831",
+    "use": "CN-only behavior research; no implementation copied"
+  }
+}

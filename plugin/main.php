@@ -1,0 +1,364 @@
+<?php
+/* Native Dune SDK controls. Network work is performed only by service.php. */
+require_once dirname(__FILE__).'/lib/common.php';
+require_once dirname(__FILE__).'/lib/login.php';
+function dub_action($type,$data=null,$params=null) { return array('handler_string_id'=>$type,'data'=>$data,'params'=>$params); }
+function dub_input($id,$extra=array()) { return dub_action('plugin_handle_user_input',null,array_merge(array('control_id'=>$id),$extra)); }
+function dub_label($text,$smart=false) { return array('name'=>'','title'=>null,'kind'=>'label','specific_def'=>array('caption'=>$text),'params'=>$smart?array('smart'=>'1'):array('max_lines'=>'4')); }
+function dub_vgap($pixels) { return array('kind'=>'vgap','specific_def'=>array('vgap'=>(int)$pixels)); }
+function dub_button($id,$caption,$title=null) { return array('name'=>$id,'title'=>$title,'kind'=>'button','specific_def'=>array('caption'=>$caption,'width'=>650,'push_action'=>dub_input($id))); }
+function dub_combo($id,$title,$value,$pairs) { return array('name'=>$id,'title'=>$title,'kind'=>'combobox','specific_def'=>array('initial_value'=>$value,'value_caption_pairs'=>$pairs,'width'=>650,'confirm_action'=>dub_input($id))); }
+class DubPluginFw extends DunePluginFw {
+    public $data,$tmp,$root,$base;
+    function initPaths() {
+        $p=DuneSystem::$properties;
+        $this->root=$p['install_dir_path']; $this->data=dub_get($p,'data_dir_path'); $this->tmp=$p['tmp_dir_path'];
+        if(!$this->data) throw new Exception('storage_unavailable');
+        dub_dir($this->data); dub_dir($this->tmp);
+        null;
+        $port=(int)getenv('HD_HTTP_LOCAL_PORT'); if(!$port) $port=80;
+        $this->base='http://127.0.0.1:'.$port.'/cgi-bin/plugins/yandex_dune_bridge/';
+        // Persist the SDK's authoritative paths for boot/CGI, which have no DuneSystem.
+        $routeDir=(string)getenv('FS_PREFIX').'/config/plugins_data/yandex_dune_bridge';
+        $route=dub_read($routeDir.'/paths.json');
+        if(dub_get($route,'data')!==$this->data || dub_get($route,'tmp')!==$this->tmp) {
+            $previous=dub_paths();
+            dub_dir($routeDir);
+            dub_write($routeDir.'/paths.json',array('data'=>$this->data,'tmp'=>$this->tmp),true);
+            dub_write($routeDir.'/paths.sh','DATA='.escapeshellarg($this->data)."\nTEMP=".escapeshellarg($this->tmp)."\n",true);
+            if(DIRECTORY_SEPARATOR==='/' && ($previous[0]!==$this->data || $previous[1]!==$this->tmp)) $this->start(true);
+        }
+    }
+    function config() { return dub_read($this->data.'/config.json',array('autostart'=>true,'station'=>'')); }
+    function status() { return dub_read($this->tmp.'/status.json'); }
+    function start($restart=false) {
+        if(!$restart && !is_file($this->tmp.'/stop.flag') && !is_file($this->tmp.'/uninstall.flag') && !is_file(dub_control_dir().'/stop.flag') && !is_file(dub_control_dir().'/stopping.flag') && !is_file(dub_control_dir().'/uninstall.flag')) {
+            $status=$this->status();$pid=(string)dub_get($status,'pid','');
+            $cmdline=preg_match('/^[1-9][0-9]{0,9}$/D',$pid)?@file_get_contents('/proc/'.$pid.'/cmdline'):false;
+            if(dub_service_current($status,$this->root,$cmdline))return;
+        }
+        $cmd='sh '.escapeshellarg($this->root.'/bin/service.sh').($restart?' restart':' manual').' '.escapeshellarg($this->data).' '.escapeshellarg($this->tmp).' </dev/null >/dev/null 2>&1 &';
+        null;
+        @shell_exec($cmd);
+    }
+    function request($op,$id='') {
+        null;
+        $requestId=dub_random(8);
+        if($op==='login_start' || $op==='login_cancel') {
+            $ui=dub_read($this->tmp.'/login-ui.json'); $progress=dub_read($this->tmp.'/login-progress.json');
+            $oldState=dub_get($progress,'id')===dub_get($ui,'id')?dub_get($progress,'state','loading'):'loading';
+            if($op==='login_start' && dub_get($ui,'op')==='login_start' && dub_get($ui,'created',0)>time()-30 && !in_array($oldState,array('failed','expired','cancelled','connected'),true)) return;
+            if($op==='login_cancel' && preg_match('/^[a-f0-9]{16}$/',dub_get($ui,'id',''))) $requestId=$ui['id'];
+            dub_write($this->tmp.'/login-ui.json',array('id'=>$requestId,'op'=>$op,'created'=>time()));
+        }
+        dub_write($this->tmp.'/request-'.dub_random(8).'.json',array('op'=>$op,'id'=>$id,'request_id'=>$requestId));
+        $this->start();
+    }
+    function rootDefs() {
+        $c=$this->config();
+        return array(dub_button('account','Открыть','Аккаунт и Станция'),
+            dub_combo('autostart','Автозапуск',!empty($c['autostart'])?'yes':'no',array('yes'=>'Включён','no'=>'Выключен')),
+            dub_button('information','Открыть','Информация'));
+    }
+    function accountDefs() {
+        clearstatcache();
+        $s=$this->status(); $defs=array();
+        $live=!empty($s['service']) && dub_get($s,'updated',0)>time()-20;
+        $defs[]=dub_label('Alice Dune bridge '.DUB_VERSION);
+        $defs[]=dub_label(!empty($s['account'])?'Аккаунт: '.dub_media_text(dub_get($s,'display_login','Подключён'),'Подключён'):'Аккаунт не подключён');
+        $ui=dub_read($this->tmp.'/login-ui.json'); $p=dub_read($this->tmp.'/login-progress.json');
+        $launch=dub_read($this->tmp.'/launch.json'); $runtime=dub_read($this->tmp.'/runtime.json');
+        if(empty($s['account']) && dub_get($ui,'op')==='login_start') {
+            $match=dub_get($p,'id')===dub_get($ui,'id'); $state=$match?dub_get($p,'state'):'loading';
+            if($state==='waiting') {
+                try {
+                    $url=$this->qrImage($ui['id']);
+                    $defs=array(dub_label('Alice Dune bridge '.DUB_VERSION),dub_label('Отсканируйте QR и подтвердите вход на телефоне. Подождите до 30 секунд; окно обновится само.'));
+                    $defs[]=dub_label('<icon width="420" height="420" dy="0">'.$url.'</icon>',true);
+                    // SDK smart labels occupy one text row even for a tall icon.
+                    // Reserve its full height plus padding before the next control.
+                    $defs[]=dub_vgap(436);
+                    if(!empty($p['code'])) $defs[]=dub_label($this->loginErrorText($p['code']));
+                    $defs[]=dub_button('login_cancel','Отменить вход'); return $defs;
+                } catch(Exception $e) { $state='failed'; $p['code']='QR_IMAGE_WRITE'; dub_login_progress($this->tmp,$ui['id'],'failed','image','QR_IMAGE_WRITE'); }
+            }
+            if($state==='loading') {
+                $code=dub_get($launch,'code','');
+                if(!$live && in_array($code,array('PHP_NOT_FOUND','PHP_START_FAILED','PHP_MODULES_MISSING','PHP_SERVICE_FAILED'),true)) {
+                    $defs[]=dub_label($this->loginErrorText($code).' ('.$code.')');
+                    $this->runtimeMissingLabel($defs,$runtime);
+                } elseif(!$match && dub_get($ui,'created',0)<time()-25) $defs[]=dub_label('Служба не ответила на запрос входа (SERVICE_NO_RESPONSE).');
+                else {
+                    $defs[]=dub_label('Подождите до 30 секунд. Подготовка QR-кода: '.$this->loginPhaseText($match?dub_get($p,'phase'):'starting'));
+                    // Allocate the image area before QR arrives: no timer has to reopen the dialog.
+                    $defs[]=dub_vgap(436); $defs[]=dub_button('login_cancel','Отменить вход'); return $defs;
+                }
+            } elseif($state==='failed' || $state==='expired') {
+                $code=dub_get($p,'code','AUTH_INTERNAL');
+                $defs[]=dub_label($this->loginErrorText($code).' ('.$code.'; '.$this->loginPhaseText(dub_get($p,'phase','starting')).')');
+            } elseif($state==='connected') {
+                $finishing=dub_label('Вход подтверждён. Подождите до 30 секунд: получаем аккаунт и колонки…'); $finishing['name']='login_finishing';
+                return array(dub_label('Alice Dune bridge '.DUB_VERSION),$finishing);
+            }
+            $defs[]=dub_button('login_start','Повторить вход по QR-коду'); return $defs;
+        }
+        if(!empty($s['account'])) {
+            $pairs=array(); foreach(dub_get($s,'stations',array()) as $d) $pairs[$d['id']]=dub_media_text($d['name'],'Станция');
+            $selected=dub_get($this->config(),'station','');
+            if(!$pairs) $pairs=array(''=>'Подождите 20 секунд; откройте окно заново');
+            $defs[]=dub_combo('station_select','Яндекс Станция',$selected,$pairs);
+            $defs[]=dub_button('details','Состояние');
+            $defs[]=dub_button('bridge_connect','Включить мост');
+            $defs[]=dub_button('bridge_disconnect','Отключить мост');
+            $defs[]=dub_button('logout','Выйти из аккаунта Яндекс');
+        } else {
+            if(!$live) $defs[]=dub_label('Подождите 10 секунд: запускается служба. Затем откройте окно заново.');
+            $defs[]=dub_button('login_start','Войти по QR-коду');
+            $defs[]=dub_button('account_refresh','Обновить');
+        }
+        return $defs;
+    }
+
+    function phoneDefs() {
+        $s=$this->status(); $left=(int)dub_get($s,'phone_test_remaining',0);
+        $defs=array(dub_label('Alice Dune bridge '.DUB_VERSION.' — проверка без голоса'));
+        if($left>0) $defs[]=dub_label(!empty($s['phone_test_ready'])?'ГОТОВ. Запускайте сценарии кнопкой ▶ на телефоне. Осталось '.$left.' сек.':'Подождите 10 секунд, затем «Обновить». Сначала фиксируем прежние запуски.');
+        else $defs[]=dub_label('Нажмите «Начать проверку». После надписи ГОТОВ доступны новые запуски на 3 минуты.');
+        $action=dub_get($s,'scenario_action','');
+        if(in_array($action,array('connect','disconnect'),true)) $defs[]=dub_label('Последняя команда: '.($action==='connect'?'подключение':'отключение').'');
+        $code=$this->safeDiagnosticCode(dub_get($s,'scenario_code','SCENARIO_WAITING'),'SCENARIO');
+        $defs[]=dub_label(($left>0 && $code==='SCENARIO_READY'?'Ожидаем новый запуск сценария с телефона':$this->scenarioText($code)));
+        $defs[]=dub_label($this->stageText($s));
+        if(!empty($s['failure'])) $defs[]=dub_label($this->failureText($s['failure'],false));
+        $defs[]=dub_button('phone_refresh','Обновить');
+        $defs[]=dub_button($left>0?'phone_test_end':'phone_test_start',$left>0?'Завершить проверку':'Начать проверку — 3 минуты');
+        return $defs;
+    }
+    function detailDefs() {
+        $s=$this->status(); $live=!empty($s['service']) && dub_get($s,'updated',0)>time()-20;
+        if(!$live) $s=array_merge($s,array('local_connected'=>false,'scenario_live_ready'=>false,'bridge'=>false,'stage'=>'idle','runtime_probe'=>array()));
+        $defs=array($this->statusLine($live?'green':'yellow',$live?'Служба работает':'Запуск службы: подождите 20 секунд и обновите'));
+        $defs[]=$this->statusLine(!empty($s['account'])?'green':'red',!empty($s['account'])?'Аккаунт подключён':'Войдите в аккаунт Яндекс');
+        $defs[]=$this->statusLine(!empty($s['local_connected'])?'green':'yellow',!empty($s['local_connected'])?'Станция на связи':'Станция: подключение, подождите до 20 секунд');
+        $defs[]=$this->statusLine(!empty($s['scenario_live_ready'])?'green':'yellow',!empty($s['scenario_live_ready'])?'Сценарии: приём команд готов':'Сценарии: подключение, подождите 10 секунд');
+        $probe=dub_get(dub_get($s,'runtime_probe',array()),'code','');
+        $defs[]=$this->statusLine($probe==='DUNE_READY'?'green':($probe===''?'yellow':'red'),$probe==='DUNE_READY'?'Dune готова':($probe===''?'Dune: ожидаем проверку':$this->duneErrorText($probe)));
+        $stage=dub_get($s,'stage','idle'); $failed=!empty($s['failure']) || $stage==='failed';
+        $defs[]=$this->statusLine($failed?'red':(!empty($s['bridge'])?'green':'yellow'),$this->stageText($s));
+        if($failed) $defs[]=dub_label($this->failureText(dub_get($s,'failure',''),false));
+        $formats=array('mp3'=>'MP3','flac'=>'FLAC','flac-mp4'=>'FLAC / MP4','aac-mp4'=>'AAC / MP4','m3u8'=>'HLS / радио');
+        if(!empty($s['bridge']) && isset($formats[dub_get($s,'format','')])) $defs[]=dub_label('Плеер: '.($s['format']==='m3u8'?'Внутренний':'Внутренний (Hi-Fi)').'. Формат: '.$formats[$s['format']]);
+        if(!empty($s['bridge']) && !empty($s['now_playing'])) $defs[]=dub_label(dub_media_text($s['now_playing'],''));
+        $defs[]=dub_button('details_refresh','Обновить');
+        return $defs;
+    }
+    function statusLine($color,$text) {
+        if(!in_array($color,array('green','yellow','red'),true)) $color='yellow';
+        return dub_label('<icon width="20" height="20" dy="0">plugin_file://icons/status-'.$color.'.png</icon><gap width="12"/><text>'.htmlspecialchars($text,ENT_QUOTES,'UTF-8').'</text>',true);
+    }
+    function informationDefs() {
+        return array(dub_label('Alice Dune bridge '.DUB_VERSION),
+            dub_label('Когда мост включён, скажите: «Алиса, запусти мою волну». Отдельный сценарий для музыки не нужен.'),
+            dub_label('В приложении «Дом с Алисой» (Яндекс Умный дом) создайте два сценария. В обоих выберите ту же Станцию, что в плагине.'),
+            dub_label('1. Название: «Подключение к Дуне». Если → Я скажу: «Подключись к Дуне». Тогда → Станция → Выполнить команду: «ничего не делай!»'),
+            dub_label('2. Название: «Отключение от Дуни». Если → Я скажу: «Отключись от Дуни». Тогда → Станция → Выполнить команду: «ничего не делай?»'),
+            dub_label('Знаки ! и ? в конце команд обязательны: они различают подключение и отключение. Сохраните оба сценария.'),
+            dub_label('Произнесите фразу подключения или запустите сценарий кнопкой ▶ на телефоне. Затем включайте музыку, Мою волну или радио обычными командами Алисе. При подготовке потока подождите до 120 секунд.'),
+            dub_label('После перезагрузки мост ждёт нового подключения. Return — закрыть это окно.'));
+    }
+    function stageText($s) {
+        $stage=dub_get($s,'stage','idle');
+        $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','waiting'=>'Мост включён. Ожидаем музыку на Станции.',
+            'switching'=>'Подождите до 12 секунд: переключаем музыку и радио. Мост остаётся включён.',
+            'stopping'=>'Подождите до 8 секунд: завершаем предыдущий поток перед сменой формата.','resolving'=>'Подождите: получаем аудиопоток Яндекса (до 20 секунд).',
+            'launching'=>'Подождите: проверяем запуск Dune. Для Hi-Fi — до 60 секунд на формат; для обычного плеера — до 20 секунд.',
+            'preparing'=>'Подождите до 120 секунд: загружаем и подготавливаем аудио на Dune. Можно отключить мост.',
+            'between_tracks'=>'Подождите: Станция выбирает следующий трек (до 120 секунд).','playing'=>'Dune подтвердила воспроизведение.', 'failed'=>'Запуск Dune не удался. Звук оставлен / возвращён на Станции.');
+        $text=dub_get($map,$stage,$map['idle']);
+        return $text;
+    }
+    function failureText($code,$diagnostic=true) {
+        $m=array('DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
+            'DUNE_LAUNCH_NOT_RECEIVED'=>'Dune не вызвала внутренний обработчик запуска',
+            'DUNE_LAUNCH_REJECTED'=>'IP Control отклонил запуск','STREAM_NOT_REQUESTED'=>'Нет отметки о запросе текущего аудиопотока',
+            'STREAM_NETWORK'=>'Не удалось передать аудио с сервера Яндекса','DUNE_DECODER_TIMEOUT'=>'Декодер не подтвердил воспроизведение',
+            'MUSIC_ACCESS_DENIED'=>'Нет доступа к аудио в этом аккаунте','MUSIC_LOGIN_REQUIRED'=>'Требуется повторный вход',
+            'MUSIC_FORMAT_UNAVAILABLE'=>'Запрошенный формат недоступен','MUSIC_NETWORK'=>'Нет ответа Яндекс Музыки',
+            'MUSIC_TIMEOUT'=>'Тайм-аут Яндекс Музыки','MUSIC_RESPONSE_INVALID'=>'Неожиданный ответ Яндекс Музыки',
+            'DUNE_NETWORK'=>'Нет ответа IP Control при запуске','DUNE_TIMEOUT'=>'Тайм-аут IP Control',
+            'AUDIO_PREPARE_FAILED'=>'Не удалось подготовить аудио. Звук возвращён на Станцию',
+            'DUNE_QUEUE_EXHAUSTED'=>'Достигнут предел 128 треков. Подключите мост заново',
+            'DUNE_RESPONSE_INVALID'=>'Неожиданный ответ IP Control');
+        if(preg_match('/^(MUSIC|DUNE|STREAM)_HTTP_([45][0-9]{2})$/',(string)$code,$match)) return $match[1].': HTTP '.$match[2].($diagnostic?' ('.$code.')':'');
+        return isset($m[$code])?$m[$code].($diagnostic?' ('.$code.')':''):'Ошибка этапа воспроизведения';
+    }
+    function runtimeMissingLabel(&$defs,$r) {
+        $safe=array_intersect((array)dub_get($r,'missing',array()),array('json_encode','json_decode','curl_init','curl_exec','openssl_random_pseudo_bytes','hash_hmac','gzcompress','flock','mb_convert_encoding'));
+        if($safe) $defs[]=dub_label('Отсутствуют функции PHP: '.implode(', ',$safe));
+    }
+    function scenarioText($code) {
+        $map=array('SCENARIO_CONNECT_WAITING'=>'ожидание локальной связи, до 10 секунд','SCENARIO_WAITING'=>'ожидание','SCENARIO_BASELINE'=>'подготовка приёма новых команд','SCENARIO_READY'=>'готов к новой голосовой команде',
+            'SCENARIO_CLOUD_LOST'=>'облачный канал переподключается','SCENARIO_PLAYER_FAILED'=>'команда получена, запуск аудио завершился ошибкой','SCENARIO_MATCHED'=>'команда распознана',
+            'SCENARIO_ACTION_UNRECOGNIZED'=>'не узнаны команды !/? или название сценария','SCENARIO_WRONG_DEVICE'=>'сценарий обращается к другой колонке',
+            'SCENARIO_CONFLICT'=>'название и команда сценария противоречат друг другу','SCENARIO_LAUNCH_PENDING'=>'ожидаем полные сведения о запуске',
+            'SCENARIO_CONNECT_APPLIED'=>'подключение получено и мост включён','SCENARIO_DISCONNECT_APPLIED'=>'отключение получено',
+            'SCENARIO_LOCAL_NOT_READY'=>'команда получена, локальная связь ещё не готова','SCENARIO_DUNE_NOT_READY'=>'команда получена, Dune не прошла проверку',
+            'SCENARIO_DUNE_BUSY'=>'команда получена, плеер Dune занят','SCENARIO_RESTORE_PENDING'=>'команда получена, восстанавливаем громкость',
+            'SCENARIO_LOCAL_STATE_STALE'=>'команда получена, нет свежего состояния Станция','SCENARIO_NETWORK'=>'нет ответа истории сценариев',
+            'SCENARIO_RESPONSE_INVALID'=>'неожиданный ответ истории сценариев','SCENARIO_SERVER_DATE'=>'в истории нет корректной серверной даты');
+        if(preg_match('/^SCENARIO_HTTP_[45][0-9]{2}$/',$code)) return 'история сценариев: HTTP '.substr($code,-3);
+        return dub_get($map,$code,'обработка не завершена');
+    }
+    function safeDiagnosticCode($code,$prefix) {
+        return preg_match('/^'.preg_quote($prefix,'/').'_[A-Z_0-9]{1,64}$/',(string)$code)?$code:$prefix.'_WAITING';
+    }
+    function duneErrorText($code) {
+        $m=array('DUNE_READY'=>'проверка пройдена','DUNE_HTTP_CONNECT'=>'локальный IP Control не принимает соединение',
+            'DUNE_HTTP_TIMEOUT'=>'локальный IP Control не ответил вовремя','DUNE_HTTP_FAILED'=>'ошибка локального HTTP',
+            'DUNE_XML_MISSING'=>'в PHP отсутствует SimpleXML','DUNE_XML_INVALID'=>'IP Control вернул неожиданный XML',
+            'DUNE_COMMAND_FAILED'=>'IP Control не подтвердил команду status','DUNE_STATUS_INVALID'=>'в status нет корректных полей протокола и состояния',
+            'DUNE_PROTOCOL_OLD'=>'нужен IP Control версии 5 или выше','DUNE_MODEL_MISSING'=>'в status не получен product_id',
+            'DUNE_MODEL_UNSUPPORTED'=>'product_id отсутствует в списке целевых моделей','DUNE_FIRMWARE_MISSING'=>'в status не получена версия прошивки',
+            'DUNE_FIRMWARE_FORMAT'=>'не удалось определить ветку r прошивки','DUNE_FIRMWARE_OLD'=>'нужна ветка r22 или выше');
+        if(preg_match('/^DUNE_HTTP_[45][0-9]{2}$/',$code)) return 'локальный IP Control вернул HTTP '.substr($code,-3);
+        return dub_get($m,$code,'проверка ещё не завершена');
+    }
+    function loginPhaseText($phase) {
+        $map=array('starting'=>'запуск службы','page'=>'страница Яндекса','submit'=>'создание сеанса','code'=>'получение ссылки','image'=>'создание изображения','confirm'=>'подтверждение на телефоне','session'=>'создание сессии','account'=>'проверка аккаунта','ready'=>'готово');
+        return dub_get($map,$phase,'подготовка');
+    }
+    function loginErrorText($code) {
+        $m=array('PHP_NOT_FOUND'=>'В прошивке не найден встроенный PHP CGI','PHP_START_FAILED'=>'Не удалось запустить PHP CGI: проверьте совместимость прошивки',
+            'PHP_MODULES_MISSING'=>'В PHP CGI отсутствуют нужные модули','PHP_SERVICE_FAILED'=>'Фоновый PHP завершился с ошибкой',
+            'AUTH_DNS'=>'Dune не смогла найти сервер Яндекса: проверьте DNS и интернет','AUTH_CONNECT'=>'Нет соединения с Яндексом: проверьте интернет',
+            'AUTH_TIMEOUT'=>'Яндекс не ответил вовремя. Повторите вход','AUTH_TLS'=>'Не удалось проверить HTTPS: проверьте дату и время Dune',
+            'QR_PAGE_CHANGED'=>'Страница входа Яндекса изменилась или требует дополнительной проверки','QR_TRACK_MISSING'=>'Яндекс не создал сеанс входа',
+            'QR_LINK_MISSING'=>'Яндекс не выдал ссылку для QR-кода','QR_LINK_INVALID'=>'Яндекс вернул неподдерживаемую ссылку',
+            'QR_IMAGE_WRITE'=>'Не удалось подготовить изображение QR для экрана','qr_expired'=>'Срок QR-кода истёк. Начните вход заново',
+            'json_invalid'=>'Получен неожиданный ответ Яндекса','storage_write'=>'Нет доступа для записи данных входа','storage_unavailable'=>'Недоступен каталог данных плагина');
+        if(preg_match('/^AUTH_HTTP_[45][0-9]{2}$/',$code)) return 'Сервер Яндекса отклонил запрос: HTTP '.substr($code,-3);
+        return dub_get($m,$code,'Не удалось подготовить вход. Повторите попытку');
+    }
+    function qrImage($id) {
+        if(!preg_match('/^[a-f0-9]{16}$/',$id)) throw new Exception('qr_image');
+        $src=$this->tmp.'/qr.png'; clearstatcache();
+        if(!is_file($src) || filemtime($src)<time()-180) throw new Exception('qr_image');
+        $dest=$this->root.'/icons/login_qr_'.$id.'.png';
+        if(!is_file($dest)) {
+            $png=file_get_contents($src); if(substr($png,0,8)!=="\x89PNG\r\n\x1a\n" || strlen($png)>524288) throw new Exception('qr_image');
+            dub_dir($this->root.'/icons'); dub_write($dest,$png);
+        }
+        return 'plugin_file://icons/login_qr_'.$id.'.png';
+    }
+    function loginPolling($defs) {
+        foreach($defs as $def) if(in_array(dub_get($def,'name'),array('login_cancel','login_finishing'),true)) return true;
+        return false;
+    }
+    function loginBehaviour($defs) {
+        $data=array('actions'=>array());
+        if($this->loginPolling($defs)) {
+            $data['actions']['timer']=dub_input('poll',array('page'=>'account','view_hash'=>sha1(json_encode($defs))));
+            $data['timer']=array('delay_ms'=>2000);
+        }
+        return $data;
+    }
+    function dialog($title,$defs,$page) {
+        if(!in_array($page,array('account','information'),true)) $defs[]=dub_button('dialog_ok','ОК');
+        $data=array('title'=>$title,'defs'=>$defs,'close_by_return'=>in_array($page,array('account','information'),true),'preferred_width'=>1100); 
+        if($page==='account' && $this->loginPolling($defs)) $data=array_merge($data,$this->loginBehaviour($defs));
+        return dub_action('show_dialog',$data);
+    }
+    function poll($page,$viewHash='') {
+        if($page==='station') $page='account';
+        $defs=$page==='details'?$this->detailDefs():($page==='phone'?$this->phoneDefs():$this->accountDefs());
+        if($page!=='account') $defs[]=dub_button('dialog_ok','ОК');
+        $behaviour=dub_action('change_behaviour',$page==='account'?$this->loginBehaviour($defs):array('actions'=>array()));
+        // An unchanged QR is left on screen. Status and picker are manual snapshots.
+        if($page==='account' && $this->loginPolling($defs) && $viewHash===sha1(json_encode($defs))) return $behaviour;
+        return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1,
+            'post_action'=>$behaviour));
+    }
+    function play() {
+        $r=dub_read($this->tmp.'/active.json');
+        if(empty($r['generation']) || !preg_match('/^[a-f0-9]{32}$/',$r['generation']) || dub_get($r,'expires',0)<time()) return null;
+        $used=(string)@file_get_contents($this->tmp.'/active.used');
+        if($used===$r['generation']) return null;
+        $playlist=dub_get($r,'kind')==='playlist';
+        if($playlist) {
+            $path=substr(dub_get($r,'url',''),strlen($this->base));
+            if(strpos(dub_get($r,'url',''),$this->base)!==0 || !preg_match('~^playlist/[a-f0-9]{32}\.m3u$~D',$path)) return null;
+        } elseif(strpos(dub_get($r,'url',''),$this->base.'audio/'.$r['generation'].'.')!==0) return null;
+        dub_write($this->tmp.'/active.used',$r['generation']);
+        // The caption contains only music metadata. Ownership uses the unique loopback URL.
+        if($playlist) return dub_action('playlist_play',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','start_index'=>0));
+        return dub_action('launch_media_url',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','caption'=>$r['caption'],'play_in_background'=>false,'internal_player_only'=>true));
+    }
+    function handle($in) {
+        $id=dub_get($in,'control_id','');
+        null;
+        null;
+        if($id==='bridge_play') return $this->play();
+        if($id==='information') return $this->dialog('Информация',$this->informationDefs(),'information');
+        if($id==='dialog_ok') return dub_action('close_dialog_and_run',array());
+        if($id==='account') { $this->start(); return $this->dialog('Аккаунт и Станция',$this->accountDefs(),'account'); }
+        if($id==='station') { $this->request('station_refresh'); return $this->dialog('Аккаунт и Станция',$this->accountDefs(),'account'); }
+        if($id==='phone_test') return $this->dialog('Проверка сценариев с телефона',$this->phoneDefs(),'phone');
+        if($id==='phone_refresh') return $this->poll('phone');
+        if($id==='details') return $this->dialog('Состояние моста',$this->detailDefs(),'details');
+        if($id==='details_refresh') return $this->poll('details');
+        if($id==='poll') return $this->poll(dub_get($in,'page','account'),dub_get($in,'view_hash',''));
+        if($id==='account_refresh' || $id==='station_status') return $this->poll('account');
+        if($id==='autostart') {
+            $c=dub_config_patch($this->data,array('autostart'=>dub_get($in,'autostart','yes')==='yes'));
+            if($c['autostart']) $this->start();
+            return dub_action('reset_controls',array('defs'=>$this->rootDefs(),'initial_sel_ndx'=>1));
+        }
+        if(in_array($id,array('login_start','login_cancel','logout'),true)) {
+            $this->request($id);
+            return $this->poll('account');
+        }
+        if($id==='phone_test_start' || $id==='phone_test_end') {
+            $this->request($id); $defs=$this->phoneDefs();
+            array_unshift($defs,dub_label($id==='phone_test_start'?'Подождите 10 секунд и нажмите «Обновить». Начинайте запуск с телефона только после надписи «ГОТОВ».':'Проверка завершается. Подождите 5 секунд и нажмите «Обновить».'));
+            $defs[]=dub_button('dialog_ok','ОК'); return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        }
+        if($id==='bridge_connect' || $id==='bridge_disconnect') {
+            $this->request($id);
+            $message=$id==='bridge_connect'
+                ?'Запрос на включение моста отправлен. Подождите: подготовка аудио может занять до 120 секунд. Для проверки нажмите «Состояние».'
+                :'Запрос на отключение моста отправлен. Подождите до 5 секунд: останавливаем мост и возвращаем звук Станции. Для проверки нажмите «Состояние».';
+            $defs=array(dub_label($message),dub_button('details','Состояние'),dub_button('dialog_ok','ОК'));
+            return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>1));
+        }
+        if($id==='station_retry') {
+            $this->request($id); $defs=$this->accountDefs();
+            array_unshift($defs,dub_label('Запрос отправлен. Подождите до 10 секунд и нажмите «Обновить». Входить в аккаунт заново не нужно.'));
+            $defs[]=dub_button('dialog_ok','ОК'); return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        }
+        if($id==='station_refresh') { $this->request($id); return $this->poll('account'); }
+        if($id==='station_select') {
+            $selected=dub_get($in,'station_select',''); $known=false;
+            foreach(dub_get($this->status(),'stations',array()) as $station) if($station['id']===$selected) $known=true;
+            if($known) {
+                dub_config_patch($this->data,array('station'=>$selected));
+                $this->request($id,$selected);
+            }
+            return $this->poll('station');
+        }
+        return null;
+    }
+    public function call_plugin($call_ctx_json) {
+        $ctx=json_decode($call_ctx_json,true); $out=null; $op=dub_get($ctx,'op_type_code'); $error=null;
+        try {
+            $this->initPaths();
+            if($op===PLUGIN_OP_GET_FOLDER_VIEW || $op===PLUGIN_OP_GET_NEXT_FOLDER_VIEW) {
+                $out=array('multiple_views_supported'=>false,'archive'=>null,'view_kind'=>PLUGIN_FOLDER_VIEW_CONTROLS,
+                    'data'=>array('defs'=>$this->rootDefs(),'initial_sel_ndx'=>0));
+            } elseif($op===PLUGIN_OP_HANDLE_USER_INPUT) $out=$this->handle(dub_get($ctx,'input_data',array()));
+        } catch(Exception $e) { null; $error=dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Alice Dune bridge','msg_lines'=>array('Не удалось открыть данные плагина. Проверьте наличие постоянного хранилища.'))); }
+        $r=array('has_data'=>$out!==null,'plugin_cookies'=>dub_get($ctx,'plugin_cookies'), 'is_error'=>$error!==null,'error_action'=>$error);
+        if($out!==null) { $r['data_type']=$this->get_out_type_code($op); $r['data']=$out; }
+        return json_encode($r);
+    }
+}
+DunePluginFw::$instance=new DubPluginFw();

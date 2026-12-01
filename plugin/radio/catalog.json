@@ -1,0 +1,750 @@
+[
+  {
+    "station": "Авторадио",
+    "file": "station-001.jpg",
+    "aliases": [
+      "Avtoradio",
+      "Avto Radio",
+      "Autoradio",
+      "Auto Radio"
+    ]
+  },
+  {
+    "station": "БИМ-радио",
+    "file": "station-002.jpg",
+    "aliases": [
+      "Bim Radio",
+      "BIM FM",
+      "БИМ"
+    ]
+  },
+  {
+    "station": "Вести ФМ",
+    "file": "station-003.jpg",
+    "aliases": [
+      "Vesti FM",
+      "VestiFM",
+      "Вести"
+    ]
+  },
+  {
+    "station": "Волгоград FM",
+    "file": "station-004.jpg",
+    "aliases": [
+      "Volgograd FM"
+    ]
+  },
+  {
+    "station": "Говорит Москва",
+    "file": "station-005.jpg",
+    "aliases": [
+      "Govorit Moskva",
+      "ГоворитМосква"
+    ]
+  },
+  {
+    "station": "Городская Волна",
+    "file": "station-006.jpg",
+    "aliases": [
+      "Gorodskaya Volna",
+      "Радио Городская Волна"
+    ]
+  },
+  {
+    "station": "Град Петров",
+    "file": "station-007.jpg",
+    "aliases": [
+      "Grad Petrov",
+      "Радио Град Петров"
+    ]
+  },
+  {
+    "station": "Детское радио",
+    "file": "station-008.jpg",
+    "aliases": [
+      "Detskoe Radio",
+      "Detskoye Radio",
+      "Детское FM"
+    ]
+  },
+  {
+    "station": "Джем FM",
+    "file": "station-009.jpg",
+    "aliases": [
+      "Jam FM",
+      "Dzhem FM",
+      "Jem FM"
+    ]
+  },
+  {
+    "station": "Дорожное радио",
+    "file": "station-010.jpg",
+    "aliases": [
+      "Dorozhnoe Radio",
+      "Dorozhnoye Radio",
+      "Дорожное"
+    ]
+  },
+  {
+    "station": "Европа Плюс",
+    "file": "station-011.jpg",
+    "aliases": [
+      "Europa Plus",
+      "Europe Plus",
+      "Evropa Plus",
+      "Evropa Plyus",
+      "Европа+",
+      "Europa+"
+    ]
+  },
+  {
+    "station": "Жара FM",
+    "file": "station-012.jpg",
+    "aliases": [
+      "Zhara FM",
+      "Jara FM"
+    ]
+  },
+  {
+    "station": "Звезда",
+    "file": "station-013.jpg",
+    "aliases": [
+      "Radio Zvezda",
+      "Радио Звезда",
+      "Zvezda FM"
+    ]
+  },
+  {
+    "station": "Казак FM",
+    "file": "station-014.jpg",
+    "aliases": [
+      "Kazak FM",
+      "Казак ФМ"
+    ]
+  },
+  {
+    "station": "Калина Красная",
+    "file": "station-015.jpg",
+    "aliases": [
+      "Kalina Krasnaya",
+      "Радио Калина Красная"
+    ]
+  },
+  {
+    "station": "Коммерсантъ FM",
+    "file": "station-016.jpg",
+    "aliases": [
+      "Kommersant FM",
+      "Коммерсант FM"
+    ]
+  },
+  {
+    "station": "Красноярск FM",
+    "file": "station-017.jpg",
+    "aliases": [
+      "Krasnoyarsk FM"
+    ]
+  },
+  {
+    "station": "Красноярск Главный",
+    "file": "station-018.jpg",
+    "aliases": [
+      "Krasnoyarsk Glavny",
+      "Krasnoyarsk Glavnyi",
+      "Krasnoyarsk Glavnyy"
+    ]
+  },
+  {
+    "station": "Культура",
+    "file": "station-019.jpg",
+    "aliases": [
+      "Radio Kultura",
+      "Радио Культура",
+      "Radio Culture"
+    ]
+  },
+  {
+    "station": "Максимум",
+    "file": "station-020.jpg",
+    "aliases": [
+      "Maximum",
+      "Radio Maximum",
+      "Радио Maximum"
+    ]
+  },
+  {
+    "station": "Маруся ФМ",
+    "file": "station-021.jpg",
+    "aliases": [
+      "Marusya FM",
+      "Marusia FM",
+      "Маруся FM"
+    ]
+  },
+  {
+    "station": "Маяк",
+    "file": "station-022.jpg",
+    "aliases": [
+      "Mayak",
+      "Radio Mayak",
+      "Радио Маяк"
+    ]
+  },
+  {
+    "station": "МИР",
+    "file": "station-023.jpg",
+    "aliases": [
+      "Radio Mir",
+      "Радио Мир",
+      "Mir FM"
+    ]
+  },
+  {
+    "station": "Монте-Карло",
+    "file": "station-024.jpg",
+    "aliases": [
+      "Monte Carlo",
+      "Radio Monte Carlo",
+      "Monte Karlo",
+      "Радио Монте Карло"
+    ]
+  },
+  {
+    "station": "Москва FM",
+    "file": "station-025.jpg",
+    "aliases": [
+      "Moskva FM",
+      "Moscow FM"
+    ]
+  },
+  {
+    "station": "Наше радио",
+    "file": "station-026.jpg",
+    "aliases": [
+      "Nashe Radio",
+      "Nashe",
+      "Наше"
+    ]
+  },
+  {
+    "station": "Новое Радио",
+    "file": "station-027.jpg",
+    "aliases": [
+      "Novoe Radio",
+      "Novoye Radio",
+      "Новое FM"
+    ]
+  },
+  {
+    "station": "Орфей",
+    "file": "station-028.jpg",
+    "aliases": [
+      "Orfey",
+      "Orfei",
+      "Radio Orpheus",
+      "Радио Орфей"
+    ]
+  },
+  {
+    "station": "Первое Сетевое",
+    "file": "station-029.jpg",
+    "aliases": [
+      "Pervoe Setevoe",
+      "Pervoye Setevoye",
+      "1 Setevoe"
+    ]
+  },
+  {
+    "station": "Пилот FM",
+    "file": "station-030.jpg",
+    "aliases": [
+      "Pilot FM",
+      "Radio Pilot",
+      "Радио Пилот"
+    ]
+  },
+  {
+    "station": "Питер FM",
+    "file": "station-031.jpg",
+    "aliases": [
+      "Piter FM",
+      "PiterFM",
+      "Радио Питер FM"
+    ]
+  },
+  {
+    "station": "Радио 106.9 FM",
+    "file": "station-032.jpg",
+    "aliases": [
+      "Radio 106.9",
+      "106.9 FM",
+      "Радио Омега",
+      "Radio Omega"
+    ]
+  },
+  {
+    "station": "Радио 7",
+    "file": "station-033.jpg",
+    "aliases": [
+      "Radio 7",
+      "Radio7",
+      "Радио 7 на семи холмах",
+      "Радио Семь",
+      "Radio Seven"
+    ]
+  },
+  {
+    "station": "Радио 99.1 FM",
+    "file": "station-034.jpg",
+    "aliases": [
+      "99.1 FM",
+      "Radio 99.1",
+      "Радио 99.1"
+    ]
+  },
+  {
+    "station": "Радио Альфа",
+    "file": "station-035.jpg",
+    "aliases": [
+      "Radio Alfa",
+      "Alpha Radio",
+      "Alfa FM",
+      "Альфа"
+    ]
+  },
+  {
+    "station": "Радио Вера",
+    "file": "station-036.jpg",
+    "aliases": [
+      "Radio Vera",
+      "Вера"
+    ]
+  },
+  {
+    "station": "Радио День",
+    "file": "station-037.jpg",
+    "aliases": [
+      "Radio Den",
+      "Радиодень"
+    ]
+  },
+  {
+    "station": "Радио Зенит",
+    "file": "station-038.jpg",
+    "aliases": [
+      "Radio Zenit",
+      "Zenit FM",
+      "Зенит"
+    ]
+  },
+  {
+    "station": "Радио Искатель",
+    "file": "station-039.jpg",
+    "aliases": [
+      "Radio Iskatel",
+      "Искатель"
+    ]
+  },
+  {
+    "station": "Радио Комсомольская правда",
+    "file": "station-040.jpg",
+    "aliases": [
+      "Radio KP",
+      "Радио КП",
+      "Komsomolskaya Pravda",
+      "Radio Komsomolskaya Pravda"
+    ]
+  },
+  {
+    "station": "Радио Макс FM",
+    "file": "station-041.jpg",
+    "aliases": [
+      "Maks FM",
+      "Max FM",
+      "Макс FM",
+      "Радио Maks FM"
+    ]
+  },
+  {
+    "station": "Радио Олимп",
+    "file": "station-042.jpg",
+    "aliases": [
+      "Radio Olimp",
+      "Olimp FM",
+      "Olymp FM",
+      "Олимп"
+    ]
+  },
+  {
+    "station": "Радио Радонеж",
+    "file": "station-043.jpg",
+    "aliases": [
+      "Radio Radonezh",
+      "Radonej",
+      "Радонеж"
+    ]
+  },
+  {
+    "station": "Радио Рекорд",
+    "file": "station-044.jpg",
+    "aliases": [
+      "Radio Record",
+      "Record",
+      "Record FM",
+      "Рекорд"
+    ]
+  },
+  {
+    "station": "Радио Родных Дорог",
+    "file": "station-045.jpg",
+    "aliases": [
+      "Radio Rodnyh Dorog",
+      "Radio Rodnykh Dorog",
+      "Родных Дорог"
+    ]
+  },
+  {
+    "station": "Радио СИ",
+    "file": "station-046.jpg",
+    "aliases": [
+      "Radio SI",
+      "Radio C",
+      "Радио Си"
+    ]
+  },
+  {
+    "station": "Радио Сити",
+    "file": "station-047.jpg",
+    "aliases": [
+      "Radio City",
+      "City FM",
+      "Radio Siti"
+    ]
+  },
+  {
+    "station": "Радио Шансон",
+    "file": "station-048.jpg",
+    "aliases": [
+      "Radio Shanson",
+      "Radio Chanson",
+      "Шансон"
+    ]
+  },
+  {
+    "station": "Радио Energy",
+    "file": "station-049.jpg",
+    "aliases": [
+      "Energy",
+      "NRG",
+      "Radio NRG",
+      "Радио Энерджи",
+      "Энерджи",
+      "Радио Энергия"
+    ]
+  },
+  {
+    "station": "Радио JAZZ",
+    "file": "station-050.jpg",
+    "aliases": [
+      "Jazz",
+      "Radio Jazz",
+      "Радио Джаз",
+      "Джаз"
+    ]
+  },
+  {
+    "station": "Радио mCm Иркутск",
+    "file": "station-051.jpg",
+    "aliases": [
+      "Radio mCm",
+      "mCm",
+      "МСМ",
+      "Радио МСМ",
+      "MCM Irkutsk"
+    ]
+  },
+  {
+    "station": "Радио Premium",
+    "file": "station-052.jpg",
+    "aliases": [
+      "Radio Premium",
+      "Premium",
+      "Радио Премиум",
+      "Премиум"
+    ]
+  },
+  {
+    "station": "Радио Romantika",
+    "file": "station-053.jpg",
+    "aliases": [
+      "Romantika",
+      "Радио Романтика",
+      "Романтика"
+    ]
+  },
+  {
+    "station": "Русская Волна",
+    "file": "station-054.jpg",
+    "aliases": [
+      "Russkaya Volna",
+      "Russian Wave",
+      "Радио Русская Волна"
+    ]
+  },
+  {
+    "station": "Русский Хит",
+    "file": "station-055.jpg",
+    "aliases": [
+      "Russkiy Hit",
+      "Russkii Hit",
+      "Russkiy Khit",
+      "Russian Hit",
+      "Радио Русский Хит"
+    ]
+  },
+  {
+    "station": "Русское радио",
+    "file": "station-056.jpg",
+    "aliases": [
+      "Russkoe Radio",
+      "Russkoye Radio",
+      "Russian Radio",
+      "Русское"
+    ]
+  },
+  {
+    "station": "Севастополь FM",
+    "file": "station-057.jpg",
+    "aliases": [
+      "Sevastopol FM",
+      "Радио Севастополь FM"
+    ]
+  },
+  {
+    "station": "Серебряный Дождь",
+    "file": "station-058.jpg",
+    "aliases": [
+      "Serebryany Dozhd",
+      "Serebryanyi Dozhd",
+      "Serebryanyy Dozhd",
+      "Silver Rain",
+      "Радио Серебряный Дождь"
+    ]
+  },
+  {
+    "station": "Сибирь",
+    "file": "station-059.jpg",
+    "aliases": [
+      "Sibir",
+      "Radio Sibir",
+      "Радио Сибирь"
+    ]
+  },
+  {
+    "station": "Страна FM",
+    "file": "station-060.jpg",
+    "aliases": [
+      "Strana FM",
+      "Радио Страна FM"
+    ]
+  },
+  {
+    "station": "Татар радиосы",
+    "file": "station-061.jpg",
+    "aliases": [
+      "Tatar Radiosi",
+      "Tatar Radiosy",
+      "Tatar Radiosu",
+      "Татар Радиосы"
+    ]
+  },
+  {
+    "station": "ТНТ MUSIC",
+    "file": "station-062.jpg",
+    "aliases": [
+      "TNT Music",
+      "TNT Music Radio",
+      "ТНТ Мьюзик",
+      "Радио ТНТ Music"
+    ]
+  },
+  {
+    "station": "Ульяновск FM",
+    "file": "station-063.jpg",
+    "aliases": [
+      "Ulyanovsk FM",
+      "Ulianovsk FM",
+      "Радио Ульяновск FM"
+    ]
+  },
+  {
+    "station": "Хайп FM",
+    "file": "station-064.jpg",
+    "aliases": [
+      "Hype FM",
+      "Hayp FM",
+      "Khajp FM",
+      "ХАЙП ФМ"
+    ]
+  },
+  {
+    "station": "Хит FM",
+    "file": "station-065.jpg",
+    "aliases": [
+      "Hit FM",
+      "Khit FM",
+      "Радио Хит FM"
+    ]
+  },
+  {
+    "station": "Шоколад",
+    "file": "station-066.jpg",
+    "aliases": [
+      "Chocolate",
+      "Radio Chocolate",
+      "Shokolad",
+      "Радио Шоколад",
+      "Шоколад FM"
+    ]
+  },
+  {
+    "station": "Юмор FM",
+    "file": "station-067.jpg",
+    "aliases": [
+      "Humor FM",
+      "Yumor FM",
+      "Umore FM",
+      "Юмор ФМ"
+    ]
+  },
+  {
+    "station": "Business FM",
+    "file": "station-068.jpg",
+    "aliases": [
+      "Biznes FM",
+      "Бизнес ФМ",
+      "Бизнес FM",
+      "BFM"
+    ]
+  },
+  {
+    "station": "Comedy Radio",
+    "file": "station-069.jpg",
+    "aliases": [
+      "Comedy",
+      "Камеди Радио",
+      "Комеди Радио"
+    ]
+  },
+  {
+    "station": "DFM",
+    "file": "station-070.jpg",
+    "aliases": [
+      "D FM",
+      "Ди FM",
+      "Ди ФМ",
+      "Радио DFM"
+    ]
+  },
+  {
+    "station": "Like FM",
+    "file": "station-071.jpg",
+    "aliases": [
+      "LikeFM",
+      "Лайк FM",
+      "Лайк ФМ"
+    ]
+  },
+  {
+    "station": "Relax FM",
+    "file": "station-072.jpg",
+    "aliases": [
+      "RelaxFM",
+      "Релакс FM",
+      "Релакс ФМ"
+    ]
+  },
+  {
+    "station": "Remix FM",
+    "file": "station-073.jpg",
+    "aliases": [
+      "RemixFM",
+      "Ремикс FM",
+      "Ремикс ФМ"
+    ]
+  },
+  {
+    "station": "Rock Arsenal",
+    "file": "station-074.jpg",
+    "aliases": [
+      "Rok Arsenal",
+      "Рок Арсенал",
+      "Радио Рок Арсенал"
+    ]
+  },
+  {
+    "station": "Rock FM",
+    "file": "station-075.jpg",
+    "aliases": [
+      "RockFM",
+      "Rok FM",
+      "Рок FM",
+      "Рок ФМ"
+    ]
+  },
+  {
+    "station": "Ultra",
+    "file": "station-076.jpg",
+    "aliases": [
+      "Radio Ultra",
+      "Радио Ультра",
+      "Ультра"
+    ]
+  },
+  {
+    "station": "Восток FM",
+    "file": "station-077.jpg",
+    "aliases": [
+      "Vostok FM",
+      "VostokFM",
+      "Радио Восток FM"
+    ]
+  },
+  {
+    "station": "Kitap FM",
+    "file": "station-078.jpg",
+    "aliases": [
+      "Kitap",
+      "Китап FM",
+      "Китап радиосы",
+      "Китап Радио"
+    ]
+  },
+  {
+    "station": "Радио Ваня",
+    "file": "station-079.jpg",
+    "aliases": [
+      "Radio Vanya",
+      "Radio Vania",
+      "Ваня"
+    ]
+  },
+  {
+    "station": "Радио Дача",
+    "file": "station-080.jpg",
+    "aliases": [
+      "Radio Dacha",
+      "Дача"
+    ]
+  },
+  {
+    "station": "Радио России",
+    "file": "station-081.jpg",
+    "aliases": [
+      "Radio Rossii",
+      "Radio Rossiya",
+      "Radio Russia",
+      "РадиоРоссии"
+    ]
+  }
+]

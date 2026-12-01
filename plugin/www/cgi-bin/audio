@@ -1,0 +1,9 @@
+#!/bin/sh
+umask 077
+unset PHP_DEBUG
+ROOT=$(CDPATH= cd "$PLUGIN_CGI_DIR/../.." && pwd) || exit 1
+export DUB_INSTALL="$ROOT"
+. "$ROOT/bin/runtime.sh"
+export SCRIPT_FILENAME="$ROOT/cgi/audio.php"
+export REDIRECT_STATUS=200
+exec "${FS_PREFIX}/firmware_ext/php/php-cgi" -c "$ROOT/bin"

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dune_plugin>
+  <name>yandex_dune_bridge</name>
+  <caption>Alice Dune bridge</caption>
+  <version>3.0.7</version>
+  <version_index>3007</version_index>
+  <type>php</type>
+  <params><program>main.php</program></params>
+  <entry_points>
+    <entry_point>
+      <parent_media_url>setup://applications</parent_media_url>
+      <media_url>settings</media_url>
+      <caption>Alice Dune bridge</caption>
+      <icon_url>plugin_file://icons/cover-transparent.png</icon_url>
+      <badge_icon_url>plugin_file://icons/alice.png</badge_icon_url>
+      <small_icon_url>plugin_file://icons/alice.png</small_icon_url>
+      <override_default_badge>yes</override_default_badge>
+      <actions><key_enter><type>plugin_open_folder</type></key_enter></actions>
+    </entry_point>
+    <entry_point>
+      <parent_media_url>setup://applications</parent_media_url>
+      <media_url>bridge_start</media_url>
+      <caption>Dune bridge internal</caption>
+      <icon_url>plugin_file://icons/alice.png</icon_url>
+      <show_by_default>no</show_by_default>
+      <actions><key_enter><type>plugin_handle_user_input</type><params><control_id>bridge_play</control_id></params></key_enter></actions>
+    </entry_point>
+  </entry_points>
+  <global_actions>
+    <boot_end><type>plugin_system</type><data><run_string>bin/service.sh boot &amp;</run_string></data></boot_end>
+    <gui_start><type>plugin_system</type><data><run_string>bin/service.sh boot &amp;</run_string></data></gui_start>
+    <install><type>plugin_system</type><data><run_string>bin/service.sh install &amp;</run_string></data></install>
+    <update><type>plugin_system</type><data><run_string>bin/service.sh restart &amp;</run_string></data></update>
+    <uninstall><type>plugin_system</type><data><run_string>bin/service.sh uninstall</run_string></data></uninstall>
+  </global_actions>
+  <operation_timeout><default>5</default></operation_timeout>
+</dune_plugin>
