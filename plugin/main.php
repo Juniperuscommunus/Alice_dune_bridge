@@ -15,7 +15,7 @@ class DubPluginFw extends DunePluginFw {
         $this->root=$p['install_dir_path']; $this->data=dub_get($p,'data_dir_path'); $this->tmp=$p['tmp_dir_path'];
         if(!$this->data) throw new Exception('storage_unavailable');
         dub_dir($this->data); dub_dir($this->tmp);
-        null;
+        DubDebug::init($this->data,$this->tmp);
         $port=(int)getenv('HD_HTTP_LOCAL_PORT'); if(!$port) $port=80;
         $this->base='http://127.0.0.1:'.$port.'/cgi-bin/plugins/yandex_dune_bridge/';
         // Persist the SDK's authoritative paths for boot/CGI, which have no DuneSystem.
@@ -39,10 +39,12 @@ class DubPluginFw extends DunePluginFw {
         }
         $cmd='sh '.escapeshellarg($this->root.'/bin/service.sh').($restart?' restart':' manual').' '.escapeshellarg($this->data).' '.escapeshellarg($this->tmp).' </dev/null >/dev/null 2>&1 &';
         null;
+        dub_debug('service_launch',array('restart'=>$restart));
         @shell_exec($cmd);
     }
     function request($op,$id='') {
         null;
+        dub_debug('request_queued',array('command'=>$op));
         $requestId=dub_random(8);
         if($op==='login_start' || $op==='login_cancel') {
             $ui=dub_read($this->tmp.'/login-ui.json'); $progress=dub_read($this->tmp.'/login-progress.json');
@@ -58,7 +60,8 @@ class DubPluginFw extends DunePluginFw {
         $c=$this->config();
         return array(dub_button('account','Открыть','Аккаунт и Станция'),
             dub_combo('autostart','Автозапуск',!empty($c['autostart'])?'yes':'no',array('yes'=>'Включён','no'=>'Выключен')),
-            dub_button('information','Открыть','Информация'));
+            dub_button('information','Открыть','Информация'),dub_vgap(24),
+            dub_button('debug_toggle',DubDebug::enabled()?'Выключить':'Включить','Краткий журнал'));
     }
     function accountDefs() {
         clearstatcache();
@@ -168,7 +171,7 @@ class DubPluginFw extends DunePluginFw {
     }
     function stageText($s) {
         $stage=dub_get($s,'stage','idle');
-        $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','waiting'=>'Мост включён. Ожидаем музыку на Станции.',
+        $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','muting'=>'Приглушаем Станцию перед запуском: подождите', 'waiting'=>'Мост включён. Ожидаем музыку на Станции.',
             'switching'=>'Подождите до 12 секунд: переключаем музыку и радио. Мост остаётся включён.',
             'stopping'=>'Подождите до 8 секунд: завершаем предыдущий поток перед сменой формата.','resolving'=>'Подождите: получаем аудиопоток Яндекса (до 20 секунд).',
             'launching'=>'Подождите: проверяем запуск Dune. Для Hi-Fi — до 60 секунд на формат; для обычного плеера — до 20 секунд.',
@@ -178,7 +181,7 @@ class DubPluginFw extends DunePluginFw {
         return $text;
     }
     function failureText($code,$diagnostic=true) {
-        $m=array('DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
+        $m=array('DUNE_SYNC_TIMEOUT'=>'Не удалось синхронизировать первый трек. Звук возвращён на Станцию','STATION_MUTE_TIMEOUT'=>'Станция не подтвердила приглушение. Повторите подключение','DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
             'DUNE_LAUNCH_NOT_RECEIVED'=>'Dune не вызвала внутренний обработчик запуска',
             'DUNE_LAUNCH_REJECTED'=>'IP Control отклонил запуск','STREAM_NOT_REQUESTED'=>'Нет отметки о запросе текущего аудиопотока',
             'STREAM_NETWORK'=>'Не удалось передать аудио с сервера Яндекса','DUNE_DECODER_TIMEOUT'=>'Декодер не подтвердил воспроизведение',
@@ -295,7 +298,19 @@ class DubPluginFw extends DunePluginFw {
     }
     function handle($in) {
         $id=dub_get($in,'control_id','');
-        null;
+        DubDebug::init($this->data,$this->tmp);
+        if($id==='debug_toggle') {
+            if(DubDebug::enabled()) {
+                $ok=DubDebug::disable();
+                $message=$ok?'Отправьте разработчику плагина файл Alice/yandex_dune_bridge.log, который находится в каталоге Alice USB-накопителя.':'Не удалось выключить отладку. Проверьте доступность хранилища настроек и повторите.';
+            } else {
+                $ok=DubDebug::enable(class_exists('DuneSystem')?DuneSystem::$properties:array());
+                $message=$ok?'Краткий журнал (до 256 КиБ) будет сохранён в корневой каталог накопителя, подключённого к USB-порту, в папку Alice. Файл: Alice/yandex_dune_bridge.log.':DubDebug::errorMessage();
+            }
+            $info=$this->dialog('Режим отладки',array(dub_label($message)),'debug');
+            return dub_action('reset_controls',array('defs'=>$this->rootDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>3,'post_action'=>$info));
+        }
+
         null;
         if($id==='bridge_play') return $this->play();
         if($id==='information') return $this->dialog('Информация',$this->informationDefs(),'information');
@@ -355,7 +370,7 @@ class DubPluginFw extends DunePluginFw {
                 $out=array('multiple_views_supported'=>false,'archive'=>null,'view_kind'=>PLUGIN_FOLDER_VIEW_CONTROLS,
                     'data'=>array('defs'=>$this->rootDefs(),'initial_sel_ndx'=>0));
             } elseif($op===PLUGIN_OP_HANDLE_USER_INPUT) $out=$this->handle(dub_get($ctx,'input_data',array()));
-        } catch(Exception $e) { null; $error=dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Alice Dune bridge','msg_lines'=>array('Не удалось открыть данные плагина. Проверьте наличие постоянного хранилища.'))); }
+        } catch(Exception $e) { DubDebug::exception('ui_error',$e); $error=dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Alice Dune bridge','msg_lines'=>array('Не удалось открыть данные плагина. Проверьте наличие постоянного хранилища.'))); }
         $r=array('has_data'=>$out!==null,'plugin_cookies'=>dub_get($ctx,'plugin_cookies'), 'is_error'=>$error!==null,'error_action'=>$error);
         if($out!==null) { $r['data_type']=$this->get_out_type_code($op); $r['data']=$out; }
         return json_encode($r);

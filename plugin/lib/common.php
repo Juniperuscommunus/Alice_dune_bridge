@@ -1,5 +1,5 @@
 <?php
-define('DUB_VERSION','3.0.7');
+define('DUB_VERSION','3.1.0');
 /* PHP 5.3 compatible. Never pass credentials to a shell or a logger. */
 function dub_get($a, $k, $default = null) { return is_array($a) && isset($a[$k]) ? $a[$k] : $default; }
 function dub_json($raw) {
@@ -132,10 +132,10 @@ function dub_diagnostic($tmp, $code, $format = '') {
     $codes = array('service_ready','service_stopped','runtime_missing','network_retry','login_failed','login_ok',
         'station_connected','station_lost','cloud_connected','bridge_waiting','bridge_disconnected','player_busy',
         'player_starting','player_started','player_failed','ownership_lost','restore_pending','volume_restored',
-        'unsupported_content','stream_failed','station_pause','station_play','track_changed','scenario_connect','scenario_disconnect');
+        'unsupported_content','stream_failed','station_pause','station_play','track_changed','scenario_connect','scenario_disconnect','player_closed');
     if (!in_array($code, $codes, true)) $code = 'network_retry';
     if(!in_array($format,array('flac-mp4','flac','aac-mp4','mp3','m3u8'),true))$format='';
-    null;
+    dub_debug('bridge_event',array('code'=>$code,'format'=>$format));
 }
 function dub_png_chunk($type,$s) { return pack('N',strlen($s)).$type.$s.pack('N',crc32($type.$s)); }
 function dub_qr_png($link,$dest,$vendor) {
@@ -166,3 +166,5 @@ function dub_service_current($status,$root,$cmdline,$now=null) {
     for($i=1;$i<count($args);$i++)if($args[$i-1]==='-f' && $args[$i]===$root.'/service.php')return true;
     return false;
 }
+
+require_once dirname(__FILE__).'/debug.php';

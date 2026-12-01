@@ -38,27 +38,29 @@ class NativeAdapter {
             if($p['action']==='next') { $this->nexts++; $this->openIndex($this->d->queueIndex); }
             elseif($p['action']==='stop') $this->s=array('protocol_version'=>'6','player_state'=>'navigator');
         }
+        if($p['cmd']==='set_playback_state' && isset($p['speed']))$this->s['playback_state']=(int)$p['speed']===0?'paused':'playing';
         if($p['cmd']==='set_playback_state' && isset($p['position'])) {$this->s['playback_position']=(string)$p['position'];$this->s['playback_position_version']=(string)((int)dub_get($this->s,'playback_position_version',0)+1);}
         $out='<command_result>'; foreach(array_merge($this->s,$p['cmd']==='status'?array():array('command_status'=>'ok')) as $k=>$v) $out.='<param name="'.$k.'" value="'.htmlspecialchars($v,ENT_QUOTES,'UTF-8').'"/>'; return $out.'</command_result>';
     }
 }
 function state($id,$playing=true,$alice='IDLE') { return array('state'=>array('playing'=>$playing,'volume'=>0.6,'aliceState'=>$alice,'playerState'=>array('id'=>$id,'type'=>'Track','title'=>'Real title','subtitle'=>'Artist','duration'=>180,'progress'=>0))); }
-function step($b) { $b->lastCheck=0; $b->tick(); }
+function ackMute($b){if($b->lastVolumeSent===0.0 && $b->muted){$m=array('state'=>$b->state,'extra'=>dub_get($b->state,'_extra',array()));$m['state']['volume']=0.0;$b->update($m);}}
+function step($b) { ackMute($b);$b->lastCheck=0; $b->tick(); }
 class AllFormatTestDune extends DubDune { function musicCandidates() { return array('flac-mp4','aac-mp4','mp3'); } }
 
 $probe=array('code'=>'DUNE_READY','product'=>'tv188b','firmware'=>'261101_0347_r25');
 $d=new DubDune($dir.'/tmp',$base.'/plugin');$h=new NativeAdapter();$h->d=$d;$d->http=$h;$d->configureHifi($probe);
 $jobs=new PreparedJobs($dir.'/tmp',$base.'/plugin');$d->audioJobs=$jobs;$music=new MusicAdapter();$music->codec='flac-mp4';$vol=array();
 $b=new DubBridge($d,$music,function($p)use(&$vol){$vol[]=$p;},$dir.'/data',$dir.'/tmp','midi');
-$initial=state('100');$initial['state']['playerState']['progress']=232;
-$b->update($initial);$b->connect();$job=$b->loadingJob;
-check($job!=='' && !$h->launches && !$vol,'metadata and artwork preparation does not launch or mute early');
+$initial=state('100');$initial['state']['playerState']['progress']=232;$initial['state']['playerState']['duration']=300;
+$b->update($initial);$b->connect();ackMute($b);$job=$b->loadingJob;
+check($job!=='' && !$h->launches && $vol && $b->muted,'initial preparation waits for Station mute before native launch');
 check($music->requested===array('flac','flac-mp4'),'native FLAC requested before FLAC-in-MP4');
 $jobs->ready($job);step($b);check($h->launches===1 && $b->pending && $d->queue['ext']==='bin','stream starts in mixed-format Hi-Fi queue');
 $lease=dub_read($dir.'/tmp/lease-'.$b->generation.'.json');
 check(!empty($lease['music_plan']) && empty($lease['file']) && $lease['codec']==='flac','lease contains stream mapping without complete audio file');
 check(!glob($dir.'/tmp/cache-*'),'no complete-file music cache is created');
-step($b);$h->s['playback_position']='1';step($b);check($b->pending && !$b->muted,'first progression requests sync while startup remains pending');
+step($b);$h->s['playback_position']='1';step($b);check($b->pending && $b->muted,'Station remains muted while first synchronization is pending');
 $seeks=0;foreach($h->commands as$c)if($c['cmd']==='set_playback_state' && isset($c['position']))$seeks++;
 check($seeks===1 && $b->handoffResult==='requested' && $b->handoffTarget>=232 && $b->handoffTarget<=235,'first streamed song requests current Station position once');
 step($b);$h->s['playback_position']=(string)($b->handoffTarget+1);step($b);check(!$b->pending && $b->muted && $b->handoffResult==='confirmed','post-seek progression completes first synchronization');
@@ -75,10 +77,10 @@ function hifiPb($tag,$s) {$raw=chr(($tag<<3)|2);$n=strlen($s);while($n>=128){$ra
 $radioItem=base64_encode(hifiPb(7,hifiPb(1,'https://radio.invalid/live.m3u8')));
 $radioApp=base64_encode(hifiPb(6,hifiPb(3,hifiPb(7,json_encode(array('scenario_meta'=>array('queue_item'=>$radioItem)))))));
 $radio=array('state'=>array('playing'=>true,'volume'=>0.6,'aliceState'=>'IDLE','playerState'=>array('id'=>'fm-1','type'=>'FmRadio','title'=>'Radio','progress'=>0)),'extra'=>array('appState'=>$radioApp));
-$b->update($radio);$b->update($radio);$b->connect();$jobs->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']='1';step($b);
-check($b->candidates===array('mp3'),'radio retains the stable single-attempt preparation policy');
-check(!$d->hifi && $d->nativeQueue && $b->enabled && !$b->pending && $b->format==='m3u8','radio uses ordinary-player HLS playlist');
-$radioGeneration=$b->generation;$radioLease=dub_read($dir.'/tmp/lease-'.$radioGeneration.'.json');check(empty($radioLease['music_plan']) && !empty($radioLease['cover_tag']),'radio does not enter music streaming module');
+$b->update($radio);$b->update($radio);$b->connect();ackMute($b);$jobs->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']='1';step($b);
+check($b->candidates===array('aac'),'radio uses exactly one AAC output path');
+check($d->hifi && $d->nativeQueue && $b->enabled && !$b->pending && $b->format==='m3u8','radio uses the same Hi-Fi playlist');
+$radioGeneration=$b->generation;$radioLease=dub_read($dir.'/tmp/lease-'.$radioGeneration.'.json');check(empty($radioLease['music_plan']) && !empty($radioLease['radio_aac']) && !empty($radioLease['cover_tag']),'radio does not enter music streaming module');
 $h->s['playback_url']=str_replace($radioGeneration.'.m3u8',$radioGeneration.'-'.str_repeat('b',16).'.aac',$h->s['playback_url']);step($b);
 check($b->enabled && $d->owns($h->s,$b->caption),'radio child segment ownership unchanged');
 $h->s['playback_url']='smb://movie.invalid/movie.mkv';$h->s['is_video']='1';$before=count($h->commands);step($b);$stops=0;

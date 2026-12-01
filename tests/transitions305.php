@@ -14,9 +14,9 @@ function ready305($jobs,$id,$image) {
     $jobs->ready($id);$path=$jobs->tmp.'/audio-ready-'.$id.'.json';$r=dub_read($path);
     $r['artwork_file']=dub_external_image_save($jobs->tmp,$id,$image);dub_write($path,$r);
 }
-$b->update(state('cover305-first'));$b->connect();ready305($jobs,$b->loadingJob,$image1);step($b);
+$b->update(state('cover305-first'));$b->connect();ackMute($b);ready305($jobs,$b->loadingJob,$image1);step($b);
 check(file_get_contents($global.'/audio_player_cover.jpg')==='original' && $d->externalArtwork->writes===0,'music launch does not expose cover before native UI reset');
-step($b);$h->s['playback_position']='1';step($b);
+step($b);step($b);step($b);$h->s['playback_position']='1';step($b);
 check(!$b->pending && file_get_contents($global.'/audio_player_cover.jpg')===$image1 && $d->externalArtwork->writes===1,'first advancing new file commits one cover');
 $h->s['playback_position']='15';$b->update(state('cover305-second'));ready305($jobs,$b->loadingJob,$image2);step($b);
 check($h->nexts===1 && file_get_contents($global.'/audio_player_cover.jpg')===$image1,'NEXT preserves current cover until replacement is ready');
@@ -39,7 +39,7 @@ check(file_get_contents($global.'/audio_player_cover.jpg')==='original','disconn
 // Initial synchronization may seek after the decoder starts. Delay the image
 // until that seek settles, so it cannot be cleared by a second native reset.
 $initial=state('cover305-handoff');$initial['state']['playerState']['progress']=42;
-$b->update($initial);$b->connect();ready305($jobs,$b->loadingJob,$image1);step($b);step($b);$h->s['playback_position']='1';step($b);
+$b->update($initial);$b->connect();ackMute($b);ready305($jobs,$b->loadingJob,$image1);step($b);step($b);$h->s['playback_position']='1';step($b);
 check($b->pending && $b->handoffResult==='requested' && file_get_contents($global.'/audio_player_cover.jpg')==='original','first-song sync is retained and delays image until seek acknowledgement');
 step($b);check(file_get_contents($global.'/audio_player_cover.jpg')==='original','pre-seek position cannot commit the handoff image');
 $h->s['playback_position']=(string)($b->handoffTarget+1);step($b);

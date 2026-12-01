@@ -152,7 +152,7 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
         null;
         $success=true;
     } catch(Exception $e) {
-        null;
+        DubDebug::exception('audio_prepare_error',$e,array('phase'=>$phase,'http_status'=>$status,'curl_code'=>$curlCode));
         if(is_file($jobPath) && !$cancelled()) dub_write($resultPath,array('state'=>'failed','phase'=>$phase,'http'=>$status,'curl'=>$curlCode,'updated'=>time()));
     }
     if(is_resource($c)) curl_close($c);

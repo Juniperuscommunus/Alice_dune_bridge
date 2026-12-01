@@ -3,11 +3,12 @@ error_reporting(0); ini_set('display_errors','0'); ini_set('log_errors','0'); @s
 require_once dirname(__FILE__).'/../lib/common.php';
 require_once dirname(__FILE__).'/../lib/yandex.php';
 require_once dirname(__FILE__).'/../lib/hls.php';
+require_once dirname(__FILE__).'/../lib/hls_aac.php';
 require_once dirname(__FILE__).'/../lib/radio_artwork.php';
 require_once dirname(__FILE__).'/../lib/queue.php';
 require_once dirname(__FILE__).'/../lib/audio_cache.php';
 if(!dub_is_loopback(dub_get($_SERVER,'REMOTE_ADDR'))) { header('Status: 403 Forbidden'); exit; }
-$paths=dub_paths(); null; $tmp=$paths[1]; $path=dub_get($_SERVER,'PATH_INFO','');
+$paths=dub_paths(); DubDebug::init($paths[0],$paths[1]); $tmp=$paths[1]; $path=dub_get($_SERVER,'PATH_INFO','');
 if(!preg_match('~^/([a-f0-9]{32}(?:-[a-f0-9]{16})?)\.(mp3|mp4|m3u8|ts|bin|aac|flac)$~',$path,$m)) { header('Status: 404 Not Found'); exit; }
 null;
 $key=$m[1]; $requestHash=substr(hash('sha256',$key),0,16); $rootKey=substr($key,0,32); $rootLease=$tmp.'/lease-'.$rootKey.'.json'; $leasePath=$tmp.'/lease-'.$key.'.json';
@@ -26,6 +27,7 @@ if(empty($lease['url']) || dub_get($parent,'expires',0)<time() || dub_get($lease
 $tracePath=$tmp.'/stream-'.$rootKey.'.json';
 $trace=function($code,$http,$bytes,$seekable=false) use ($tracePath,$method) { null; if($method==='GET') dub_write($tracePath,array('code'=>$code,'http'=>(int)$http,'bytes'=>(int)$bytes,'seekable'=>(bool)$seekable,'updated'=>time())); };
 $trace('requested',0,0);
+if(!empty($lease['radio_aac'])) {dub_hls_aac_serve($lease,$tmp,$rootKey,$method,dub_get($_SERVER,'HTTP_RANGE',''),$trace);exit;}
 if(!empty($lease['music_plan'])) {dub_music_serve($lease,$tmp,$rootKey,$method,dub_get($_SERVER,'HTTP_RANGE',''),$trace);exit;}
 if(!empty($lease['file'])) {
     $file=dub_audio_cache_path($tmp,$lease['file']);

@@ -12,7 +12,7 @@ require_once dirname(__FILE__).'/lib/login.php';
 require_once dirname(__FILE__).'/lib/queue_probe.php';
 require_once dirname(__FILE__).'/lib/ynison_probe.php';
 $root=dirname(__FILE__); $paths=dub_paths(getenv('DUB_DATA'),getenv('DUB_TMP')); $data=$paths[0]; $tmp=$paths[1];
-dub_dir($data); dub_dir($tmp); null; $control=dub_control_dir(); dub_dir($control);
+dub_dir($data); dub_dir($tmp); DubDebug::init($data,$tmp); $control=dub_control_dir(); dub_dir($control);
 if(is_file($control.'/uninstall.flag') || is_file($control.'/stopping.flag') || is_file($tmp.'/uninstall.flag')) exit;
 $config=dub_read($data.'/config.json',array('autostart'=>true,'station'=>''));
 $mode=getenv('DUB_MODE'); if(!$mode) $mode='boot';
@@ -22,7 +22,7 @@ $lock=@fopen($control.'/service.lock','c'); if(!$lock || !flock($lock,LOCK_EX|LO
 if(is_file($control.'/stopping.flag') || is_file($control.'/uninstall.flag')) exit;
 @unlink($control.'/stop.flag'); @unlink($tmp.'/stop.flag');
 dub_write($control.'/service.pid',(string)getmypid()); dub_write($tmp.'/service.pid',(string)getmypid());
-$serviceStarted=time();null;
+$serviceStarted=time();dub_debug('service_start',array('php'=>PHP_VERSION,'mode'=>$mode));
 $stop=false; $bridge=null; $local=null; $cloud=null; $stations=array(); $station=null;
 $token=null; $statusError=''; $loginState='idle'; $loginUntil=0; $loginPoll=0;
 $nextCloud=0; $nextLocal=0; $nextInventory=0; $lastStatus=0; $lastPing=0; $lastGC=0;
@@ -40,7 +40,7 @@ DubHttp::$pump=function() use (&$local,&$bridge,&$bufferedLocal,&$localBroken,&$
     if(is_file($control.'/stop.flag') || is_file($tmp.'/stop.flag')) { $stop=true; DubHttp::$cancel=true; return; }
     if(!$local || $localBroken) return;
     try { foreach($local->poll() as $m) { $queueProbe->observe($m);$ynisonProbe->observe($m);$bufferedLocal[]=$m; if($bridge) $bridge->voiceDuringWait($m); } }
-    catch(Exception $e) { null; $localBroken=true; }
+    catch(Exception $e) { DubDebug::exception('service_exception',$e); $localBroken=true; }
 };
 function dub_service_status($tmp,$config,$y,$stations,$station,$local,$cloud,$bridge,$loginState,$statusError) {
     $list=array(); foreach($stations as $s) $list[]=array('id'=>$s['id'],'name'=>$s['name'],'platform'=>$s['quasar_info']['platform']);
@@ -69,15 +69,15 @@ function dub_service_status($tmp,$config,$y,$stations,$station,$local,$cloud,$br
         'handoff_target'=>$bridge?$bridge->handoffTarget:null,'handoff_result'=>$bridge?$bridge->handoffResult:'',
         'stage'=>$bridge?$bridge->stage:'idle','failure'=>$bridge?$bridge->failure:'','format'=>$bridge?$bridge->format:'','decoder'=>$bridge?$bridge->decoder:'','error'=>dub_status_error($bridge?$bridge->error:'',$statusError),'last_playback'=>dub_read($tmp.'/last-playback.json'),
         'product'=>dub_get($GLOBALS,'product',''),'firmware'=>dub_get($GLOBALS,'firmware','')));
-    null;
+    DubDebug::snapshot($tmp);
 }
 function dub_service_disconnect(&$bridge,&$local,&$cloud) {
     $oldPump=DubHttp::$pump; DubHttp::$pump=null; DubHttp::$cancel=false;
-    if($bridge) { try { $bridge->disconnect('service_stopped'); } catch(Exception $e) { null;} }
+    if($bridge) { try { $bridge->disconnect('service_stopped'); } catch(Exception $e) { DubDebug::exception('service_exception',$e);} }
     // Give setVolume an opportunity to be observed before shutting down the socket.
     $until=microtime(true)+2;
     while($bridge && $bridge->restoring && $local && microtime(true)<$until) {
-        try { foreach($local->poll() as $m) $bridge->update($m); } catch(Exception $e) { null; break; }
+        try { foreach($local->poll() as $m) $bridge->update($m); } catch(Exception $e) { DubDebug::exception('service_exception',$e); break; }
         usleep(50000);
     }
     if($local) $local->close(); if($cloud) $cloud->close(); $local=null; $cloud=null;
@@ -90,7 +90,7 @@ register_shutdown_function(function() use (&$bridge,&$local,&$cloud,&$y,&$loginI
     if($fatal && in_array($fatal['type'],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR),true)) {
         try { dub_write($tmp.'/launch.json',array('code'=>'PHP_SERVICE_FAILED','updated'=>time()));
             if($loginId!=='') dub_login_progress($tmp,$loginId,'failed',$y->loginPhase,'AUTH_INTERNAL');
-        } catch(Exception $e) { null;}
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);}
     }
     dub_service_disconnect($bridge,$local,$cloud);
     dub_clear_qr($root,$tmp);
@@ -98,7 +98,7 @@ register_shutdown_function(function() use (&$bridge,&$local,&$cloud,&$y,&$loginI
     if(trim((string)@file_get_contents($tmp.'/service.pid'))===(string)getmypid()) @unlink($tmp.'/service.pid');
     @unlink($tmp.'/active.json');
     $s=dub_read($tmp.'/status.json'); $s['service']=false; $s['bridge']=false; $s['updated']=time();
-    try { dub_write($tmp.'/status.json',$s); } catch(Exception $e) { null;}
+    try { dub_write($tmp.'/status.json',$s); } catch(Exception $e) { DubDebug::exception('service_exception',$e);}
 });
 if(function_exists('pcntl_signal')) {
     pcntl_signal(SIGTERM,function() use (&$stop) { $stop=true; });
@@ -186,7 +186,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 if(is_file($data.'/restore.json')) throw new Exception('restore_pending');
                 $config=dub_config_patch($data,array('station'=>$id)); $nextCloud=0; $nextLocal=0;
             }
-        } catch(Exception $e) { null;
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);
             $y->onLoginStage=null;
             $statusError=$op==='station_select'?'restore_pending':'login_failed'; $loginState=$op==='login_start'?'failed':$loginState;
             if($op==='login_start') { dub_clear_qr($root,$tmp); dub_login_progress($tmp,$loginId,'failed',$y->loginPhase,dub_login_code($e)); }
@@ -199,7 +199,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
     if($loginState==='qr' && microtime(true)>$loginPoll) {
         $loginPoll=microtime(true)+2;
         try { if($y->qrPoll()) { $loginState='connected'; dub_clear_qr($root,$tmp); dub_login_progress($tmp,$loginId,'connected','ready'); $nextInventory=0; $statusError=''; dub_diagnostic($tmp,'login_ok'); } }
-        catch(Exception $e) { null;
+        catch(Exception $e) { DubDebug::exception('service_exception',$e);
             if(time()>$loginUntil) { $loginState='expired'; @unlink($data.'/qr-auth.json'); dub_clear_qr($root,$tmp); dub_login_progress($tmp,$loginId,'expired','confirm','qr_expired'); }
             else { $statusError='login_retry'; dub_login_progress($tmp,$loginId,'waiting',$y->loginPhase,dub_login_code($e)); }
         }
@@ -216,7 +216,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 }
                 if(empty($config['station']) && count($stations)===1) $config=dub_config_patch($data,array('station'=>$stations[0]['id']));
                 $statusError=$statusError==='runtime_probe_failed'?$statusError:''; $nextInventory=microtime(true)+900;
-            } catch(Exception $e) { null; $statusError='account_network_retry'; }
+            } catch(Exception $e) { DubDebug::exception('service_exception',$e); $statusError='account_network_retry'; }
         }
         if(!$station || !$local) foreach($stations as $s) if($s['id']===dub_get($config,'station')) { $station=$s; break; }
         if(!$cloud && microtime(true)>$nextCloud) {
@@ -226,7 +226,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 if(!preg_match('/(^|\.)yandex\.(ru|net)$/',(string)$host)) throw new Exception('cloud_url');
                 $cloud=new DubWebSocket($url,$root.'/certs/cacert.pem',false,$y->cookieHeader($url)); $cloudFailures=0;
                 $liveReceiver=new DubScenarioLive(); $cloudPrimed=false; $liveArmedAt=0; $historyReady=false; $historyTries=0; $nextHistory=0; $scenarioCode='SCENARIO_BASELINE'; dub_diagnostic($tmp,'cloud_connected');
-            } catch(Exception $e) { null; $cloud=null; }
+            } catch(Exception $e) { DubDebug::exception('service_exception',$e); $cloud=null; }
         }
         if($station && !$local && !$streamMissing && microtime(true)>$nextLocal) {
             $nextLocal=microtime(true)+min(10,pow(2,min(4,$localFailures++)));
@@ -242,7 +242,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 $cache=$dev; $cache['station']=$station['id']; $cache['expires']=time()+86400; dub_write($data.'/station-endpoint.json',$cache);
                 $send=function($payload) use (&$local,&$token) { if(!$local) throw new Exception('station_lost'); $local->send(array('conversationToken'=>$token,'id'=>dub_uuid(),'payload'=>$payload,'sentTime'=>round(microtime(true)*1000))); };
                 $bridge=new DubBridge($dune,$y,$send,$data,$tmp,$station['id']); $localBroken=false; $bufferedLocal=array(); $send(array('command'=>'softwareVersion')); $localFailures=0; $lastPing=0; $localError=''; dub_diagnostic($tmp,'station_connected');
-            } catch(Exception $e) { null;
+            } catch(Exception $e) { DubDebug::exception('service_exception',$e);
                 $localError=dub_station_error($e,$localPhase);
                 if($local) $local->close(); $local=null;
             }
@@ -255,7 +255,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
             $messages=dub_queue_probe_drain($queueProbe,$bufferedLocal,$fresh); $bufferedLocal=array();
             foreach($messages as $msg) { if($bridge) $bridge->update($msg); }
             if(microtime(true)-$lastPing>3) { $send(array('command'=>'ping')); $lastPing=microtime(true); }
-        } catch(Exception $e) { null;
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);
             if($bridge) { try { $bridge->disconnect('station_lost'); } catch(Exception $ignored) {} }
             $local->close(); $local=null; $token=null; $nextLocal=microtime(true)+2; $localError='STATION_CONNECTION_LOST';
         }
@@ -273,7 +273,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 }
             }
             if(!$cloudPrimed) { $cloudPrimed=true; $liveArmedAt=microtime(true)+1.1; }
-        } catch(Exception $e) { null;
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);
             $cloudPrimed=false;
             $kept=array(); foreach($commands as $command) if($command['source']==='button') $kept[]=$command; $commands=$kept;
             $cloud->close(); $cloud=null; $nextCloud=microtime(true)+2; $historyReady=false; $historyTries=0; $scenarioCode='SCENARIO_CLOUD_LOST';
@@ -285,7 +285,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
         try {
             $scenarioChecks++; $historySince=$y->primeHistory($seen); $historyReady=true; $phoneTestPending=false;
             $historyReadyAt=microtime(true)+1.1; $nextHistory=$historyReadyAt+10; $scenarioCode='SCENARIO_BASELINE';
-        } catch(Exception $e) { null;
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);
             $scenarioCode=dub_scenario_error($e);
             $nextHistory=microtime(true)+($scenarioCode==='SCENARIO_HTTP_429'?60:30);
         }
@@ -302,7 +302,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
             if($y->scenarioDiagnostic['code']!=='SCENARIO_WAITING') $scenarioCode=$y->scenarioDiagnostic['code'];
             foreach($events as $event) { $event['source']=dub_get($event,'via','history'); $commands[]=$event; }
             if($statusError==='scenario_retry') $statusError='';
-        } catch(Exception $e) { null;
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e);
             $scenarioCode=dub_scenario_error($e); $historyTries=0;
             $nextHistory=microtime(true)+($scenarioCode==='SCENARIO_HTTP_429'?60:30);
         }
@@ -328,9 +328,9 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
             }
             $scenarioCode=dub_apply_bridge_command($event,$bridge,$local && !$localBroken,$runtimeOK);
             dub_diagnostic($tmp,$event['action']==='connect'?'scenario_connect':'scenario_disconnect');
-        } catch(Exception $e) { null; $scenarioCode=dub_scenario_error($e); }
+        } catch(Exception $e) { DubDebug::exception('service_exception',$e); $scenarioCode=dub_scenario_error($e); }
     }
-    if($bridge) { try { $bridge->tick(); } catch(Exception $e) { null; $bridge->failure=dub_playback_failure($e,'DUNE'); try { $bridge->disconnect('player_failed'); } catch(Exception $ignored) {} } }
+    if($bridge) { try { $bridge->tick(); } catch(Exception $e) { DubDebug::exception('service_exception',$e); $bridge->failure=dub_playback_failure($e,'DUNE'); try { $bridge->disconnect('player_failed'); } catch(Exception $ignored) {} } }
     $queueProbe->tick($station?$station['id']:'',$bridge && ($bridge->enabled || $bridge->restoring),$local!==null && !$localBroken);
     $ynisonProbe->tick($station?$station['id']:'',$bridge && ($bridge->enabled || $bridge->restoring),$local!==null && !$localBroken);
     if(microtime(true)-$lastStatus>0.5) { dub_service_status($tmp,$config,$y,$stations,$station,$local,$cloud,$bridge,$loginState,$statusError); $lastStatus=microtime(true); }

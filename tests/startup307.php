@@ -49,10 +49,10 @@ class Jobs307 extends DubAudioJobs {
     function ready($id,$image) {$path=dub_external_image_save($this->tmp,$id,$image);dub_write($this->tmp.'/audio-ready-'.$id.'.json',array('state'=>'ready','artwork_ready'=>true,'artwork_file'=>$path,'music_plan'=>array('header'=>'','segments'=>array(array('source'=>0,'output'=>0,'length'=>1000000)),'length'=>1000000,'source_length'=>1000000,'codec'=>'flac','transcoded'=>false)));}
 }
 class Music307 {function track($id,$codec){return array('url'=>'https://fixture.invalid/song.flac','codec'=>'flac');}}
-function step307($b){$b->lastCheck=0;$b->tick();}
+function step307($b){if($b->muted)$b->state['volume']=0.0;$b->lastCheck=0;$b->tick();}
 function music307($pos){return array('state'=>array('playing'=>true,'volume'=>0.6,'aliceState'=>'IDLE','playerState'=>array('type'=>'Track','id'=>'music307','title'=>'Song','subtitle'=>'Artist','progress'=>$pos,'duration'=>180)));}
 $jobs=new Jobs307($dir,$base.'/plugin');$d->audioJobs=$jobs;$b=new DubBridge($d,new Music307(),function($p){},$dir.'/data',$dir,'midi');
-$b->enabled=true;$b->trackType='FmRadio';$b->trackId='radio307';$b->caption=$bkey;$b->generation=$bkey;$b->initialHandoff=false;$b->playing=true;
+$b->savedVolume=0.6;$b->muted=true;$b->muteArmed=true;$b->enabled=true;$b->trackType='FmRadio';$b->trackId='radio307';$b->caption=$bkey;$b->generation=$bkey;$b->initialHandoff=false;$b->playing=true;
 $b->state=array('playing'=>true,'volume'=>0.6,'aliceState'=>'IDLE','playerState'=>array('type'=>'FmRadio','id'=>'radio307'));$b->stateTs=microtime(true);
 $b->update(music307(40));step307($b);check($b->initialHandoff && $jobs!==null && $b->loadingJob!=='','first music after radio arms synchronization');
 $jobs->ready($b->loadingJob,$image1);step307($b);step307($b);$d->s['playback_position']='1';step307($b);
