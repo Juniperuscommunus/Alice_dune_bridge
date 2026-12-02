@@ -88,10 +88,10 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
         $job=dub_read($jobPath); dub_safe_upstream(dub_get($job,'url',''));
         $source=dub_get($job,'codec','flac-mp4');
         if(!in_array($source,array('flac','flac-mp4','aac-mp4','mp3','m3u8'),true)) throw new Exception('audio_job_format');
-        null;
+        dub_debug('audio_prepare_start',array('format'=>$source));
         $phase='COVER'; $picture=dub_cover_prepare(dub_get($job,'cover',''),$root,$cancelled,$coverFetcher);
         $pictureInfo=dub_picture_info($picture);
-        null;
+        dub_debug('cover_prepared',array('response'=>$pictureInfo));
         if(!$pictureInfo || $cancelled()) throw new Exception('audio_cancelled');
         $artworkFile=dub_external_image_save($tmp,$id,$picture);
         if($source==='m3u8') {
@@ -106,7 +106,7 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
             $plan=dub_music_plan($remote,$source,dub_get($job,'title',''),dub_get($job,'artist',''));
             if($cancelled())throw new Exception('audio_cancelled');
             dub_write($resultPath,array('state'=>'ready','music_plan'=>$plan,'artwork_ready'=>true,'artwork_file'=>$artworkFile,'updated'=>time()));
-            null;
+            dub_debug('music_stream_ready',array('format'=>$plan['codec'],'bytes'=>$plan['preparation_bytes'],'sample_rate'=>dub_get($plan,'sample_rate',0)));
             flock($lock,LOCK_UN);fclose($lock);@unlink($tmp.'/audio-lock-'.$id);return true;
         }
         if($source==='aac-mp4') $output=$tmp.'/cache-'.$id.'.mp4';
@@ -149,7 +149,7 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
         }
         if($cancelled()) throw new Exception('audio_cancelled');
         $phase='PUBLISH'; dub_write($resultPath,array('state'=>'ready','file'=>$output,'tagged'=>$tagged,'sample_rate'=>$sampleRate,'artwork_ready'=>true,'artwork_file'=>$artworkFile,'cover_bytes'=>$pictureInfo['bytes'],'cover_width'=>$pictureInfo['width'],'cover_height'=>$pictureInfo['height'],'updated'=>time()));
-        null;
+        dub_debug('audio_prepared',array('format'=>$source,'bytes'=>$bytes,'sample_rate'=>$sampleRate));
         $success=true;
     } catch(Exception $e) {
         DubDebug::exception('audio_prepare_error',$e,array('phase'=>$phase,'http_status'=>$status,'curl_code'=>$curlCode));

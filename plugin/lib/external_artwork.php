@@ -77,7 +77,7 @@ class DubExternalArtwork {
                 else $this->writeTarget($name,$bytes);
             }
         } catch(Exception $e) {try{$this->restoreLocked();}catch(Exception $ignored){}throw $e;}
-        null;
+        dub_debug('external_cover_published',array('bytes'=>$picture===null?0:strlen($picture)));
     }
     function restore() {
         if(!is_file($this->tmp.'/external-artwork.json')) return;
@@ -99,6 +99,6 @@ class DubExternalArtwork {
                 $this->writeTarget($name,$old);
             } elseif(is_file($path) && !@unlink($path))throw new Exception('external_artwork_remove');
         }
-        $state['active']=false;$this->save($state);null;
+        $state['active']=false;$this->save($state);dub_debug('external_cover_restored');
     }
 }

@@ -69,7 +69,7 @@ class DubWebSocket {
         $mask=pack('H*',dub_random(4)); $body=''; for($i=0;$i<$n;$i++) $body.=$data[$i]^$mask[$i%4];
         $this->writeAll($head.$mask.$body);
     }
-    function send($data) { null; $this->sendFrame(json_encode($data)); }
+    function send($data) { dub_debug('station_command',array('command'=>dub_get(dub_get($data,'payload',array()),'command',dub_get($data,'command','message')))); $this->sendFrame(json_encode($data)); }
     function poll() {
         if(!$this->s || feof($this->s)) throw new Exception('ws_closed');
         $s=@fread($this->s,65536); if($s===false) throw new Exception('ws_read'); $this->buffer.=$s;

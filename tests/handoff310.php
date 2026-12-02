@@ -12,15 +12,17 @@ class Native310 extends NativeAdapter {
 }
 function make310($suffix) {
     global $dir,$base,$probe;$work=$dir.'/'.$suffix;dub_dir($work);dub_dir($work.'/tmp');dub_dir($work.'/data');
-    $d=new DubDune($work.'/tmp',$base.'/plugin');$h=new Native310();$h->d=$d;$d->http=$h;$d->configureHifi($probe);
+    $d=new LegacyTestDune($work.'/tmp',$base.'/plugin');$h=new Native310();$h->d=$d;$d->http=$h;$d->configureHifi($probe);
     $jobs=new PreparedJobs($work.'/tmp',$base.'/plugin');$d->audioJobs=$jobs;$music=new MusicAdapter();$music->codec='flac';$vol=new stdClass();$vol->sent=array();
     $b=new DubBridge($d,$music,function($p)use($vol){$vol->sent[]=$p;},$work.'/data',$work.'/tmp','midi');
     return array($b,$d,$h,$jobs,$vol);
 }
 function source310($id,$pos,$volume=0.6) {$m=state($id);$m['state']['playerState']['duration']=300;$m['state']['playerState']['progress']=$pos;$m['state']['volume']=$volume;return $m;}
 function finish310($b,$h) {
-    step($b);step($b);step($b);
-    $h->s['playback_position']=(string)($b->handoffTarget+1);step($b);
+    for($i=0;$i<8 && $b->pending;$i++){
+        if(dub_get($h->s,'playback_state')==='playing')$h->s['playback_position']=(string)((float)dub_get($h->s,'playback_position',0)+1);
+        step($b);
+    }
 }
 list($b,$d,$h,$jobs,$vol)=make310('already-playing');
 $b->update(source310('active',120));$b->stateTs-=4;$oldTs=$b->stateTs;$b->connect();
@@ -47,9 +49,9 @@ $b->voiceDuringWait(source310('new',5,0));step($b);step($b);
 check($b->trackId==='new' && $b->loadingJob!=='' && $b->loadingJob!==$oldJob && !$h->launches,'track changed inside HTTP wait is reselected without another Station frame or a stale launch');
 $b->disconnect();
 
-list($b,$d,$h,$jobs,$vol)=make310('seek-not-applied');$h->ignoreSeek=true;$b->update(source310('unseekable',100));$b->connect();ackMute($b);$jobs->ready($b->loadingJob);step($b);step($b);step($b);
+list($b,$d,$h,$jobs,$vol)=make310('seek-not-applied');$h->ignoreSeek=true;$b->update(source310('unseekable',100));$b->connect();ackMute($b);$jobs->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']='1';step($b);
 check($b->pending && $b->handoffResult==='requested','seek command ACK alone never completes handoff');
-for($i=0;$i<6 && $b->enabled;$i++){$b->handoffAt=microtime(true)-11;step($b);}
+for($i=0;$i<10 && $b->enabled;$i++){$b->handoffAt=microtime(true)-11;$h->s['playback_position']=(string)((float)dub_get($h->s,'playback_position',0)+1);step($b);}
 check(!$b->enabled && $b->failure==='DUNE_SYNC_TIMEOUT' && $b->stage==='failed','unapplied seek fails explicitly instead of accepting unsynchronized music');
 check(dub_get(end($vol->sent),'volume')===0.6,'failed initial handoff restores Station volume');
 list($b,$d,$h,$jobs,$vol)=make310('mute-not-acknowledged');$b->update(source310('active-unmuted',50));$b->connect();

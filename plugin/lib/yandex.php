@@ -49,7 +49,7 @@ class DubHttp {
         $debugStart=microtime(true);
         $s=curl_exec($c); $this->lastStatus=curl_getinfo($c,CURLINFO_HTTP_CODE); $this->lastUrl=curl_getinfo($c,CURLINFO_EFFECTIVE_URL);
         $errno=curl_errno($c); $bad=($s===false || $this->lastStatus<200 || $this->lastStatus>=400);
-        null;
+        dub_debug('http_result',array('method'=>$method,'host'=>(string)parse_url($url,PHP_URL_HOST),'http_status'=>$this->lastStatus,'curl_code'=>$errno,'bytes'=>is_string($s)?strlen($s):0,'elapsed_ms'=>round((microtime(true)-$debugStart)*1000)));
         curl_close($c); unset($c); @chmod($this->cookie,0600);
         if($overflow) throw new Exception('response_limit');
         if($bad) throw new DubHttpException($this->lastStatus,$errno);
@@ -61,7 +61,7 @@ class DubHttp {
         if(dub_get($reply,'status')==='error') {
             $code=dub_get($reply,'code','UNKNOWN');
             if(!is_string($code) || !preg_match('/^[A-Za-z0-9_]{1,80}$/D',$code))$code='UNKNOWN';
-            null;
+            dub_debug('api_error',array('method'=>$method,'host'=>(string)parse_url($url,PHP_URL_HOST),'code'=>$code,'http_status'=>$this->lastStatus));
         }
         return $reply;
     }

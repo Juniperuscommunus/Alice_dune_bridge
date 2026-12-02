@@ -1,0 +1,87 @@
+{
+  "version": "3.1.5",
+  "baseline": "attached 3.0.7",
+  "hardware": "not run",
+  "syntax": {
+    "plugin\\bin\\artwork_cleanup.php": true,
+    "plugin\\bin\\preflight.php": true,
+    "plugin\\cgi\\audio.php": true,
+    "plugin\\cgi\\playlist.php": true,
+    "plugin\\cgi\\qr.php": true,
+    "plugin\\lib\\artwork.php": true,
+    "plugin\\lib\\audio_cache.php": true,
+    "plugin\\lib\\bridge.php": true,
+    "plugin\\lib\\common.php": true,
+    "plugin\\lib\\debug.php": true,
+    "plugin\\lib\\external_artwork.php": true,
+    "plugin\\lib\\hls.php": true,
+    "plugin\\lib\\lease_gc.php": true,
+    "plugin\\lib\\login.php": true,
+    "plugin\\lib\\mp3_metadata.php": true,
+    "plugin\\lib\\mp4_flac.php": true,
+    "plugin\\lib\\music_stream.php": true,
+    "plugin\\lib\\queue.php": true,
+    "plugin\\lib\\queue_probe.php": true,
+    "plugin\\lib\\radio_artwork.php": true,
+    "plugin\\lib\\radio_metadata.php": true,
+    "plugin\\lib\\scenarios.php": true,
+    "plugin\\lib\\wire.php": true,
+    "plugin\\lib\\yandex.php": true,
+    "plugin\\lib\\ynison_probe.php": true,
+    "plugin\\main.php": true,
+    "plugin\\prepare_audio.php": true,
+    "plugin\\service.php": true,
+    "plugin\\vendor\\qrcode.php": true
+  },
+  "tests": {
+    "persistent_hifi.php": {
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed"
+    },
+    "transitions315.php": {
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 33 release 3.1.5 transition checks passed"
+    },
+    "transitions305.php": {
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 27 transition 3.0.7 checks passed"
+    },
+    "cover_startup304.php": {
+      "passed": true,
+      "output": "TOTAL 23 startup cover checks passed"
+    },
+    "eof306.php": {
+      "passed": true,
+      "output": "TOTAL 7 EOF 3.0.7 checks passed"
+    },
+    "radio303.php": {
+      "passed": true,
+      "output": "TOTAL 458 radio 3.0.7 checks passed"
+    },
+    "mp3_metadata.php": {
+      "passed": true,
+      "output": "TOTAL 11 metadata checks passed"
+    },
+    "music300.php": {
+      "passed": true,
+      "output": "TOTAL 26 music v3 checks passed"
+    },
+    "covers203.php": {
+      "passed": true,
+      "output": "TOTAL 32 cover checks passed"
+    },
+    "cover_worker203.php": {
+      "passed": true,
+      "output": "TOTAL 13 cover worker checks passed"
+    },
+    "external220.php": {
+      "passed": true,
+      "output": "TOTAL 24 external artwork checks passed"
+    },
+    "diagnostics310.php": {
+      "passed": true,
+      "output": "TOTAL 7 compact diagnostics checks passed"
+    }
+  },
+  "passed": true
+}

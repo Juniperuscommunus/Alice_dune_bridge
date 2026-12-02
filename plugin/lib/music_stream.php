@@ -135,6 +135,6 @@ function dub_music_serve($lease,$tmp,$rootKey,$method,$range,$trace) {
     $sent=0;$status=$r[2]?206:200;
     try {
         $count=dub_music_emit($p,$source,$r[0],$r[1],function($b)use(&$sent,$trace,$status){if(!$sent)$trace('data',$status,strlen($b),true);echo $b;@flush();$sent+=strlen($b);},$cancel);
-        null;
-    }catch(Exception $e){$trace('network',0,$sent);null;}
+        dub_debug('music_stream_complete',array('bytes'=>$count,'format'=>$p['codec'],'complete'=>$count===$r[1]-$r[0]+1));
+    }catch(Exception $e){$trace('network',0,$sent);dub_debug('music_stream_error',array('code'=>$e->getMessage()));}
 }

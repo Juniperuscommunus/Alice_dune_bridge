@@ -121,17 +121,17 @@ class DubDebug {
         if(is_array($v)) { $out=array();$n=0;foreach($v as $k=>$item) { if(++$n>80)break; $k=(string)$k;if(!preg_match('/^[A-Za-z0-9_.-]{0,64}$/D',$k))continue; $out[$k]=self::safe($item,$k,$depth+1); }return $out; }
         if(is_bool($v) || is_int($v) || is_float($v) || $v===null) return $v;
         $s=(string)$v;
-        if($key==='range') return $s===''?'none':(preg_match('/^bytes=[0-9]{0,10}-[0-9]{0,10}$/D',$s)?$s:'invalid');
+        if($key==='range') return ($s==='' || $s==='none')?'none':(preg_match('/^bytes=[0-9]{0,10}-[0-9]{0,10}$/D',$s)?$s:'invalid');
         if(strpos($s,'://')!==false || preg_match('/(?:^|_)(?:url|uri|path)$/i',$key)) return '[location sha256='.substr(hash('sha256',$s),0,16).']';
         $keys=array('version','php','sapi','os','curl','ssl','command','code','format','codec','audio_track.0.codec','error_kind','phase','state','decoder','stage','failure','error','product','firmware','product_id','firmware_version','protocol_version','protocol','mode','class','file','sha256','host','player_state','playback_state','command_status','handoff_result','phase','socket_state','backend','stream_state','dns_state','handoff_result','local_code','scenario_code','login_state','method','ro.product.model','ro.product.device','ro.build.version.release','ro.build.version.sdk','engine','action','source');
         $functions=array('json_encode','json_decode','curl_init','curl_exec','openssl_random_pseudo_bytes','hash_hmac','gzcompress','flock','mb_convert_encoding','stream_socket_client','mb_substr','CURLOPT_PROGRESSFUNCTION');
         if(in_array($key,$keys,true) || (is_numeric($key) && in_array($s,$functions,true)) || preg_match('/^-?[0-9]+(?:\.[0-9]+)?$/D',$s)) {
-            $s=substr($s,0,160); return preg_match('/^[A-Za-z0-9_.:+ ()\/-]*$/D',$s)?$s:'[omitted]';
+            $s=(string)substr($s,0,160); return preg_match('/^[A-Za-z0-9_.:+ ()\/-]*$/D',$s)?$s:'[omitted]';
         }
         return '[omitted]';
     }
     static function write($event,$fields=array()) {
-        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_error','status');
+        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance');
         if(!in_array($event,$allowed,true))return false;
         $s=self::settings();if(empty($s['enabled']) || !self::rootAvailable($s))return false;
         $folder=$s['root'].'/Alice';$path=$folder.'/'.self::LOG;

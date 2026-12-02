@@ -2,24 +2,22 @@
 <dune_plugin>
   <name>yandex_dune_bridge</name>
   <caption>Alice Dune bridge</caption>
-  <version>3.1.0</version>
-  <version_index>3010</version_index>
+  <version>3.1.5</version>
+  <version_index>3015</version_index>
   <check_update>
     <schema>2</schema>
     <url>https://raw.githubusercontent.com/Juniperuscommunus/Alice_dune_bridge/main/update_info.xml</url>
-    <timeout>21600</timeout>
-    <required>no</required>
-    <auto>yes</auto>
+    <timeout>21600</timeout><required>no</required><auto>yes</auto>
     <dont_ask_confirmations>no</dont_ask_confirmations>
   </check_update>
   <type>php</type>
   <params><program>main.php</program></params>
   <entry_points>
     <entry_point>
-      <parent_media_url>setup://applications</parent_media_url>
+      <parent_media_url>root://applications</parent_media_url>
       <media_url>settings</media_url>
       <caption>Alice Dune bridge</caption>
-      <icon_url>plugin_file://icons/cover-transparent.png</icon_url>
+      <icon_url>plugin_file://icons/alice.png</icon_url>
       <badge_icon_url>plugin_file://icons/alice.png</badge_icon_url>
       <small_icon_url>plugin_file://icons/alice.png</small_icon_url>
       <override_default_badge>yes</override_default_badge>
@@ -32,6 +30,22 @@
       <icon_url>plugin_file://icons/alice.png</icon_url>
       <show_by_default>no</show_by_default>
       <actions><key_enter><type>plugin_handle_user_input</type><params><control_id>bridge_play</control_id></params></key_enter></actions>
+    </entry_point>
+    <entry_point>
+      <parent_media_url>setup://applications</parent_media_url>
+      <media_url>queue_probe</media_url>
+      <caption>Queue diagnostic internal</caption>
+      <icon_url>plugin_file://icons/alice.png</icon_url>
+      <show_by_default>no</show_by_default>
+      <actions><key_enter><type>plugin_handle_user_input</type><params><control_id>queue_probe_open</control_id></params></key_enter></actions>
+    </entry_point>
+    <entry_point>
+      <parent_media_url>setup://applications</parent_media_url>
+      <media_url>ynison_probe</media_url>
+      <caption>Ynison diagnostic internal</caption>
+      <icon_url>plugin_file://icons/alice.png</icon_url>
+      <show_by_default>no</show_by_default>
+      <actions><key_enter><type>plugin_handle_user_input</type><params><control_id>ynison_probe_open</control_id></params></key_enter></actions>
     </entry_point>
   </entry_points>
   <global_actions>

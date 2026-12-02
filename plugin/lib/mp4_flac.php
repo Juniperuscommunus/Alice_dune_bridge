@@ -194,7 +194,7 @@ class AliceMp4Flac {
                 // Movie duration has a coarser integer timebase than audio samples.
                 // Permit at most one movie tick of rounding; reject real trimming.
                 $difference=abs((float)$this->u32($ed,8)*$rate-(float)$total*$movieScale);
-                if(function_exists('dub_debug'))null;
+                if(function_exists('dub_debug'))dub_debug('flac_edit_timing',array('movie_ticks'=>$this->u32($ed,8),'movie_scale'=>$movieScale,'sample_rate'=>$rate,'samples'=>$total,'difference'=>$difference));
                 if($difference>$rate)$this->fail('trimmed_edit');
             }
             $this->mdat=array();

@@ -38,12 +38,10 @@ class DubPluginFw extends DunePluginFw {
             if(dub_service_current($status,$this->root,$cmdline))return;
         }
         $cmd='sh '.escapeshellarg($this->root.'/bin/service.sh').($restart?' restart':' manual').' '.escapeshellarg($this->data).' '.escapeshellarg($this->tmp).' </dev/null >/dev/null 2>&1 &';
-        null;
         dub_debug('service_launch',array('restart'=>$restart));
         @shell_exec($cmd);
     }
     function request($op,$id='') {
-        null;
         dub_debug('request_queued',array('command'=>$op));
         $requestId=dub_random(8);
         if($op==='login_start' || $op==='login_cancel') {
@@ -60,8 +58,8 @@ class DubPluginFw extends DunePluginFw {
         $c=$this->config();
         return array(dub_button('account','Открыть','Аккаунт и Станция'),
             dub_combo('autostart','Автозапуск',!empty($c['autostart'])?'yes':'no',array('yes'=>'Включён','no'=>'Выключен')),
-            dub_button('information','Открыть','Информация'),dub_vgap(24),
-            dub_button('debug_toggle',DubDebug::enabled()?'Выключить':'Включить','Краткий журнал'));
+            dub_button('information','Открыть','Информация'),dub_vgap(72),
+            dub_button('debug_toggle',DubDebug::enabled()?'Выключить':'Включить','Режим отладки'));
     }
     function accountDefs() {
         clearstatcache();
@@ -171,7 +169,7 @@ class DubPluginFw extends DunePluginFw {
     }
     function stageText($s) {
         $stage=dub_get($s,'stage','idle');
-        $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','muting'=>'Приглушаем Станцию перед запуском: подождите', 'waiting'=>'Мост включён. Ожидаем музыку на Станции.',
+        $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','waiting'=>'Мост включён. Ожидаем музыку на Станции.',
             'switching'=>'Подождите до 12 секунд: переключаем музыку и радио. Мост остаётся включён.',
             'stopping'=>'Подождите до 8 секунд: завершаем предыдущий поток перед сменой формата.','resolving'=>'Подождите: получаем аудиопоток Яндекса (до 20 секунд).',
             'launching'=>'Подождите: проверяем запуск Dune. Для Hi-Fi — до 60 секунд на формат; для обычного плеера — до 20 секунд.',
@@ -181,7 +179,7 @@ class DubPluginFw extends DunePluginFw {
         return $text;
     }
     function failureText($code,$diagnostic=true) {
-        $m=array('DUNE_SYNC_TIMEOUT'=>'Не удалось синхронизировать первый трек. Звук возвращён на Станцию','STATION_MUTE_TIMEOUT'=>'Станция не подтвердила приглушение. Повторите подключение','DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
+        $m=array('DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
             'DUNE_LAUNCH_NOT_RECEIVED'=>'Dune не вызвала внутренний обработчик запуска',
             'DUNE_LAUNCH_REJECTED'=>'IP Control отклонил запуск','STREAM_NOT_REQUESTED'=>'Нет отметки о запросе текущего аудиопотока',
             'STREAM_NETWORK'=>'Не удалось передать аудио с сервера Яндекса','DUNE_DECODER_TIMEOUT'=>'Декодер не подтвердил воспроизведение',
@@ -296,6 +294,81 @@ class DubPluginFw extends DunePluginFw {
         if($playlist) return dub_action('playlist_play',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','start_index'=>0));
         return dub_action('launch_media_url',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','caption'=>$r['caption'],'play_in_background'=>false,'internal_player_only'=>true));
     }
+    function queueProbeDefs() {
+        $s=dub_read($this->tmp.'/queue-probe.json');
+        if(dub_get($this->status(),'queue_probe_code')==='QUEUE_STORAGE_FAILED') $s=array('code'=>'QUEUE_STORAGE_FAILED');
+        $code=dub_get($s,'code','QUEUE_IDLE');
+        $messages=array('QUEUE_IDLE'=>'Проверка не запущена.','QUEUE_READING'=>'Читаем очереди. Подождите 10 секунд и нажмите «Обновить».',
+            'QUEUE_WAITING_FOR_MUSIC'=>'Включите музыку на Миди. Мост оставьте выключенным.',
+            'QUEUE_EMPTY'=>'API вернул пустой список очередей. Наблюдение продолжается.',
+            'QUEUE_CANDIDATE_ONLY'=>'Есть кандидат следующего трека; принадлежность Миди не подтверждена.',
+            'QUEUE_CORRELATED'=>'Предсказанный трек совпал с последующим событием Миди.',
+            'QUEUE_NO_MATCH'=>'Совпадающая очередь не найдена в пределах проверки.',
+            'QUEUE_BRIDGE_ACTIVE'=>'Сначала отключите мост. Воспроизведение не менялось.',
+            'QUEUE_CANCELLED_FOR_BRIDGE'=>'Проверка завершена: включён мост.',
+            'QUEUE_STATION_REQUIRED'=>'Дождитесь подключения выбранной Станции.',
+            'QUEUE_STATION_CHANGED'=>'Проверка завершена: изменилась Станция или потеряна связь.',
+            'QUEUE_AUTH_REQUIRED'=>'Аккаунт не подключён.',
+            'QUEUE_STOPPED'=>'Проверка завершена.',
+            'QUEUE_STORAGE_FAILED'=>'Не удалось записать диагностику. Обычная служба продолжает работу.',
+            'QUEUE_RESPONSE_LIMIT'=>'Ответ API превысил ограничение размера.',
+            'QUEUE_SCHEMA'=>'Формат ответа API не распознан.',
+            'QUEUE_API_FAILED'=>'Не удалось прочитать очередь.');
+        $text=dub_get($messages,$code,preg_match('/^QUEUE_HTTP_[0-9]{3}$/D',$code)?'Ошибка API: '.$code:'Проверка завершена.');
+        $remaining=max(0,(int)dub_get($s,'expires',0)-time());
+        $heading=!empty($s['active']) && $remaining>0?'Только чтение. Осталось '.$remaining.' с.':'Только чтение. Проверка неактивна.';
+        $defs=array(dub_label($heading),dub_label($text));
+        $defs[]=dub_label('Очередей: '.(int)dub_get($s,'queue_count',0).'; прочитано: '.(int)dub_get($s,'scanned',0).'; запросов: '.(int)dub_get($s,'calls',0).'.');
+        $defs[]=dub_label('Смен трека: '.(int)dub_get($s,'changes',0).'; совпадений: '.(int)dub_get($s,'matches',0).'; несовпадений: '.(int)dub_get($s,'misses',0).'.');
+        foreach(array_slice((array)dub_get($s,'candidates',array()),0,2) as $candidate) {
+            $current=dub_track_id(dub_get($candidate,'current_track',''));$next=dub_track_id(dub_get($candidate,'next_track',''));
+            if($current!=='' && $next!=='') $defs[]=dub_label('Кандидат: текущий '.$current.'; следующий '.$next.'.');
+        }
+        if(isset($s['last_lead_until_event'])) $defs[]=dub_label('До получения события смены трека: '.round((float)$s['last_lead_until_event'],1).' с.');
+        $defs[]=dub_label('HTTP API не сообщает устройство очереди. Совпадение треков ещё не доказывает её принадлежность Миди.');
+        $defs[]=dub_button('queue_probe_refresh','Обновить');$defs[]=dub_button('queue_probe_close','ОК');
+        return $defs;
+    }
+    function queueProbeDialog() { return dub_action('show_dialog',array('title'=>'Диагностика очереди','defs'=>$this->queueProbeDefs(),'close_by_return'=>false,'preferred_width'=>1100)); }
+    function ynisonDefs($starting=false) {
+        $s=$starting?array('code'=>'YN_PENDING'):dub_read($this->tmp.'/ynison-probe.json');
+        if(!$starting && dub_get($this->status(),'ynison_probe_code')==='YN_STORAGE_FAILED') $s=array('code'=>'YN_STORAGE_FAILED');
+        $code=dub_get($s,'code','YN_IDLE');
+        $messages=array('YN_PENDING'=>'Запуск запрошен. Подождите 10 секунд и нажмите «Обновить».',
+            'YN_IDLE'=>'Проверка не запущена.','YN_CONNECTING'=>'Соединение с Ynison. Подождите 10 секунд и обновите.',
+            'YN_WAITING'=>'Ожидаем состояние. Подождите 10 секунд и обновите.',
+            'YN_REGISTERED_WAITING'=>'Неактивный пульт зарегистрирован. Подождите 10 секунд и обновите.',
+            'YN_SELECTED_CANDIDATE'=>'Следующий ID получен; активное устройство совпало с выбранной Станцией.',
+            'YN_UNVERIFIED_CANDIDATE'=>'Есть следующий ID; принадлежность очереди Миди не подтверждена.',
+            'YN_CURRENT_DIFFERS'=>'Текущий трек Ynison отличается от Миди или очередь пуста.',
+            'YN_ORDER_UNVERIFIED'=>'Очередь видна, порядок shuffle/repeat/вставок пока не подтверждён.',
+            'YN_NO_NEXT'=>'Текущий трек совпал, следующего в списке пока нет.',
+            'YN_BRIDGE_ACTIVE'=>'Сначала отключите мост.','YN_CANCELLED_FOR_BRIDGE'=>'Проверка завершена: включён мост.',
+            'YN_STATION_REQUIRED'=>'Дождитесь связи с выбранной Станцией.',
+            'YN_STATION_CHANGED'=>'Проверка завершена: Станция изменилась или потеряна связь.',
+            'YN_AUTH_REQUIRED'=>'Музыкальная авторизация пока недоступна.',
+            'YN_FINISHED'=>'Две минуты истекли. Соединение закрыто.','YN_STOPPED'=>'Проверка завершена.',
+            'YN_STORAGE_FAILED'=>'Не удалось записать диагностику.','YN_CONNECT_FAILED'=>'Не удалось соединиться с Ynison.',
+            'YN_TLS_FAILED'=>'TLS-сертификат Ynison не подтверждён.','YN_HANDSHAKE_FAILED'=>'Сервер не принял WebSocket-подключение.',
+            'YN_PROTOCOL_FAILED'=>'Сервер выбрал неподдерживаемый протокол.','YN_CLOSED'=>'Сервер закрыл соединение.',
+            'YN_SERVER_ERROR'=>'Сервер Ynison вернул ошибку.','YN_REDIRECT_REJECTED'=>'Адрес перенаправления не прошёл проверку.',
+            'YN_REDIRECT_INVALID'=>'Ответ перенаправления неполный.','YN_REDIRECT_TIMEOUT'=>'Истекло ожидание перенаправления.',
+            'YN_STATE_TIMEOUT'=>'Сервер не прислал состояние после регистрации.',
+            'YN_RESPONSE_LIMIT'=>'Состояние превысило ограничение размера.','YN_SCHEMA'=>'Формат состояния не распознан.',
+            'YN_LIMIT'=>'Достигнут предел сообщений.','YN_FAILED'=>'Проверка завершена с ошибкой.');
+        $remaining=max(0,(int)dub_get($s,'expires',0)-time());
+        $defs=array(dub_label(!empty($s['active']) && $remaining>0?'Наблюдение Ynison. Осталось '.$remaining.' с.':'Наблюдение Ynison неактивно.'),
+            dub_label(dub_get($messages,$code,preg_match('/^YN_HTTP_[45][0-9]{2}$/D',$code)?'Сервер отклонил соединение: '.$code:'Проверка завершена с ошибкой.')));
+        $defs[]=dub_label('Сообщений: '.(int)dub_get($s,'frames',0).'; устройств: '.(int)dub_get($s,'devices',0).'; колонок: '.(int)dub_get($s,'speakers',0).'; треков: '.(int)dub_get($s,'queue_size',0).'.');
+        $current=dub_track_id(dub_get($s,'current_track',''));$next=dub_track_id(dub_get($s,'next_track',''));
+        if($current!=='') $defs[]=dub_label('Текущий ID: '.$current.($next!==''?'; следующий: '.$next:'.'));
+        $defs[]=dub_label('Смен трека: '.(int)dub_get($s,'changes',0).'; совпадений: '.(int)dub_get($s,'matches',0).'; несовпадений: '.(int)dub_get($s,'misses',0).'.');
+        if(isset($s['last_lead_until_event'])) $defs[]=dub_label('До получения события смены: '.round((float)$s['last_lead_until_event'],1).' с.');
+        $defs[]=dub_label('Музыка должна оставаться на Миди. Подключение моста не нажимайте.');
+        $defs[]=dub_button('ynison_probe_refresh','Обновить');$defs[]=dub_button('ynison_probe_close','ОК');
+        return $defs;
+    }
+    function ynisonDialog() { return dub_action('show_dialog',array('title'=>'Очередь Миди — Ynison','defs'=>$this->ynisonDefs(true),'close_by_return'=>false,'preferred_width'=>1100)); }
     function handle($in) {
         $id=dub_get($in,'control_id','');
         DubDebug::init($this->data,$this->tmp);
@@ -305,14 +378,19 @@ class DubPluginFw extends DunePluginFw {
                 $message=$ok?'Отправьте разработчику плагина файл Alice/yandex_dune_bridge.log, который находится в каталоге Alice USB-накопителя.':'Не удалось выключить отладку. Проверьте доступность хранилища настроек и повторите.';
             } else {
                 $ok=DubDebug::enable(class_exists('DuneSystem')?DuneSystem::$properties:array());
-                $message=$ok?'Краткий журнал (до 256 КиБ) будет сохранён в корневой каталог накопителя, подключённого к USB-порту, в папку Alice. Файл: Alice/yandex_dune_bridge.log.':DubDebug::errorMessage();
+                $message=$ok?'Журнал отладки будет сохранён в корневой каталог накопителя, подключённого к USB-порту, в папку Alice. Файл: Alice/yandex_dune_bridge.log.':DubDebug::errorMessage();
             }
             $info=$this->dialog('Режим отладки',array(dub_label($message)),'debug');
             return dub_action('reset_controls',array('defs'=>$this->rootDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>3,'post_action'=>$info));
         }
-
-        null;
+        dub_debug('ui_command',array('command'=>$id));
         if($id==='bridge_play') return $this->play();
+        if($id==='ynison_probe_open') { $this->request('ynison_probe_start');return $this->ynisonDialog(); }
+        if($id==='ynison_probe_refresh') return dub_action('reset_controls',array('defs'=>$this->ynisonDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        if($id==='ynison_probe_close') { $this->request('ynison_probe_stop');return dub_action('close_dialog_and_run',array()); }
+        if($id==='queue_probe_open') { $this->request('queue_probe_start');return $this->queueProbeDialog(); }
+        if($id==='queue_probe_refresh') return dub_action('reset_controls',array('defs'=>$this->queueProbeDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        if($id==='queue_probe_close') { $this->request('queue_probe_stop');return dub_action('close_dialog_and_run',array()); }
         if($id==='information') return $this->dialog('Информация',$this->informationDefs(),'information');
         if($id==='dialog_ok') return dub_action('close_dialog_and_run',array());
         if($id==='account') { $this->start(); return $this->dialog('Аккаунт и Станция',$this->accountDefs(),'account'); }

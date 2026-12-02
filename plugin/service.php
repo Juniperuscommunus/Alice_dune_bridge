@@ -22,7 +22,7 @@ $lock=@fopen($control.'/service.lock','c'); if(!$lock || !flock($lock,LOCK_EX|LO
 if(is_file($control.'/stopping.flag') || is_file($control.'/uninstall.flag')) exit;
 @unlink($control.'/stop.flag'); @unlink($tmp.'/stop.flag');
 dub_write($control.'/service.pid',(string)getmypid()); dub_write($tmp.'/service.pid',(string)getmypid());
-$serviceStarted=time();dub_debug('service_start',array('php'=>PHP_VERSION,'mode'=>$mode));
+$serviceStarted=time();dub_debug('service_start',array('mode'=>$mode));
 $stop=false; $bridge=null; $local=null; $cloud=null; $stations=array(); $station=null;
 $token=null; $statusError=''; $loginState='idle'; $loginUntil=0; $loginPoll=0;
 $nextCloud=0; $nextLocal=0; $nextInventory=0; $lastStatus=0; $lastPing=0; $lastGC=0;
@@ -85,8 +85,8 @@ function dub_service_disconnect(&$bridge,&$local,&$cloud) {
 }
 register_shutdown_function(function() use (&$bridge,&$local,&$cloud,&$y,&$loginId,$root,$tmp,$control) {
     $fatal=error_get_last();
-    if($fatal && in_array($fatal['type'],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR),true)) null;
-    null;
+    if($fatal && in_array($fatal['type'],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR),true)) dub_debug('php_fatal',array('error_type'=>$fatal['type'],'file'=>basename($fatal['file']),'line'=>$fatal['line']));
+    dub_debug('service_shutdown');
     if($fatal && in_array($fatal['type'],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR),true)) {
         try { dub_write($tmp.'/launch.json',array('code'=>'PHP_SERVICE_FAILED','updated'=>time()));
             if($loginId!=='') dub_login_progress($tmp,$loginId,'failed',$y->loginPhase,'AUTH_INTERNAL');
@@ -127,7 +127,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
     }
     $requests=glob($tmp.'/request-*.json'); if($requests===false) $requests=array();
     foreach(array_slice($requests,0,16) as $file) {
-        $req=dub_read($file); @unlink($file); $op=dub_get($req,'op',''); null;
+        $req=dub_read($file); @unlink($file); $op=dub_get($req,'op',''); dub_debug('request_received',array('command'=>$op));
         try {
             if($op==='ynison_probe_start') {
                 $queueProbe->finish('QUEUE_STOPPED');

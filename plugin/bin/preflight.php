@@ -9,7 +9,7 @@ if(!$tmp || !is_dir($tmp)) exit(2);
 require_once dirname(dirname(__FILE__)).'/lib/artwork.php';
 require_once dirname(dirname(__FILE__)).'/lib/external_artwork.php';
 try {$external=new DubExternalArtwork($tmp);$external->restore();}catch(Exception $e){}
-DubDebug::init(getenv('DUB_DATA'),$tmp);dub_debug('preflight',array('missing'=>$missing,'php'=>PHP_VERSION,'sapi'=>php_sapi_name()));
+DubDebug::init(getenv('DUB_DATA'),$tmp); dub_debug('preflight',array('missing'=>$missing,'php'=>PHP_VERSION,'sapi'=>php_sapi_name()));
 $cv=function_exists('curl_version')?curl_version():array();
 dub_write($tmp.'/runtime.json',array('code'=>$missing?'PHP_MODULES_MISSING':'PHP_READY','updated'=>time(),
     'php'=>PHP_VERSION,'sapi'=>php_sapi_name(),'missing'=>$missing,
