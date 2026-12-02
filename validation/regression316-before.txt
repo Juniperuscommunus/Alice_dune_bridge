@@ -1,0 +1,16 @@
+TOTAL 22 progressive Hi-Fi checks passed
+FAIL first music launches from stopped OSD
+FAIL music-to-radio accepts stopped OSD after STOP
+FAIL stopped OSD transition completes radio playback, not only preparation
+FAIL engine switch stops a late owned decoder once its URL appears
+
+Notice: Undefined index: appState in C:\workspace\Alice_dune_bridge_3.1.5\plugin\lib\wire.php on line 266
+FAIL radio selection waits for delayed appState then starts same station
+
+Notice: Undefined index: appState in C:\workspace\Alice_dune_bridge_3.1.5\plugin\lib\wire.php on line 266
+FAIL missing radio source has bounded timeout and restores Station
+PASS engine switch never stops a foreign movie
+FAIL cold startup uses decoder deadline instead of conflicting 35-second timeout
+FAIL radio-to-music allows exact old radio status during preparation and launch
+FAIL late old radio snapshot cannot revoke an already-started music stream
+REGRESSION316 {"first music launches from stopped OSD":false,"music-to-radio accepts stopped OSD after STOP":false,"stopped OSD transition completes radio playback, not only preparation":false,"engine switch stops a late owned decoder once its URL appears":false,"radio selection waits for delayed appState then starts same station":false,"missing radio source has bounded timeout and restores Station":false,"engine switch never stops a foreign movie":true,"cold startup uses decoder deadline instead of conflicting 35-second timeout":false,"radio-to-music allows exact old radio status during preparation and launch":false,"late old radio snapshot cannot revoke an already-started music stream":false}

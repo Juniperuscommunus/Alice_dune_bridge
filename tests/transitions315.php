@@ -36,7 +36,7 @@ $q=dub_read($d->tmp.'/queue-'.$d->queue['id'].'.json');check(!empty($q['hifi']),
 step($b);$h->s['playback_position']=(string)($b->handoffTarget+1);step($b);check(!$b->pending && $b->handoffResult==='startup_confirmed','initial offset confirmed by moving native clock');$b->disconnect();
 // A firmware ignoring position fails explicitly; no from-zero seek fallback.
 list($b,$d,$h,$j,$v)=make315('ignored-offset');$h->ignoreOffset=true;$m=state('offset-ignored');$m['state']['playerState']['progress']=80;$b->update($m);$b->connect();ackMute($b);$j->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']='1';step($b);
-check($b->pending && $b->enabled,'ignored offset is not accepted as synchronized music');$b->handoffStarted=microtime(true)-36;step($b);
+check($b->pending && $b->enabled,'ignored offset is not accepted as synchronized music');$b->deadline=microtime(true)-1;step($b);
 check(!$b->enabled && $b->failure==='DUNE_SYNC_TIMEOUT' && dub_get(end($v->sent),'volume')===0.6,'ignored offset times out and restores Station volume');
 $seeks=0;foreach($h->commands as $c)if($c['cmd']==='set_playback_state' && isset($c['position']))$seeks++;check($seeks===0,'failed offset never triggers a later synchronization seek');
 // Radio -> music: user/voice can restore volume while the engine is stopping.

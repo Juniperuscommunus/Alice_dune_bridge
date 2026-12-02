@@ -371,15 +371,15 @@ class DubDune {
         }
         $current=$previous===''?$this->prepareForBridge():$this->status();
         if(!$this->nativeQueue) {
-            if($previous==='' && !$this->idle($current)) throw new Exception('ownership_lost');
-            if($previous!=='' && !$this->idle($current) && !$this->owns($current,$previous) && !(dub_get($current,'playback_url','')==='' && dub_get($current,'is_video','0')!=='1' && dub_get($current,'playback_state')==='deinitializing')) throw new Exception('ownership_lost');
+            if($previous==='' && !$this->idleForLaunch($current)) throw new Exception('ownership_lost');
+            if($previous!=='' && !$this->idleForLaunch($current) && !$this->owns($current,$previous) && !(dub_get($current,'playback_url','')==='' && dub_get($current,'is_video','0')!=='1' && dub_get($current,'playback_state')==='deinitializing')) throw new Exception('ownership_lost');
             $r=array('generation'=>$generation,'url'=>$url,'caption'=>$caption,'expires'=>time()+12,'previous'=>$previous);
             if(dub_get($current,'playback_state')==='deinitializing') $this->deferredLaunch=$r;
             else $this->launchDirect($r);
             return $generation;
         }
-        if($previous==='' && !$this->idle($current)) throw new Exception('ownership_lost');
-        if($previous!=='' && !$this->owns($current,$previous) && !$this->idle($current) && !$this->queuePending($current) && !$this->startupPending($current,$generation) && !( !empty($this->queue['launched']) && dub_get($current,'playback_url','')==='' && dub_get($current,'is_video','0')!=='1' && dub_get($current,'playback_state')==='deinitializing')) throw new Exception('ownership_lost');
+        if($previous==='' && !$this->idleForLaunch($current)) throw new Exception('ownership_lost');
+        if($previous!=='' && !$this->owns($current,$previous) && !$this->idleForLaunch($current) && !$this->queuePending($current) && !$this->startupPending($current,$generation) && !( !empty($this->queue['launched']) && dub_get($current,'playback_url','')==='' && dub_get($current,'is_video','0')!=='1' && dub_get($current,'playback_state')==='deinitializing')) throw new Exception('ownership_lost');
         $index=array_search($generation,$this->queue['slots'],true);
         if($index===false) throw new Exception('queue_slot');
         $this->queueIndex=$index; $this->queue['titles'][$index]=$caption; $this->queue['expires']=time()+21600;
@@ -390,10 +390,21 @@ class DubDune {
             $position=max(0,(int)$info['initial_position']);
             $playlist=$this->base.'/cgi-bin/plugins/yandex_dune_bridge/playlist/'.$this->queue['id'].'.m3u';
             $this->primeArtwork($generation,true);
-            $this->command('start_playlist_playback',array('media_url'=>$playlist.'|||dune_params|||show_in_recent:0',
-                'start_index'=>$index,'position'=>$position,'speed'=>256));
+            $acknowledged=true;
+            try {
+                $this->command('start_playlist_playback',array('media_url'=>$playlist.'|||dune_params|||show_in_recent:0',
+                    'start_index'=>$index,'position'=>$position,'speed'=>256));
+            } catch(DubHttpException $e) {
+                // A cold Hi-Fi start can outlast the HTTP transport deadline.
+                // The native action may already be running: revoking its lease
+                // here cuts off audio that starts just after the lost response.
+                if($e->curlCode!==28 || ($e->status!==0 && ($e->status<200 || $e->status>=300)))throw $e;
+                $acknowledged=false;
+                dub_debug('handoff',array('phase'=>'startup_response_pending','code'=>'DUNE_HTTP_TIMEOUT'));
+            }
             $this->queue['launched']=true;
-            dub_write($this->tmp.'/active.used',$generation);
+            dub_write($this->tmp.'/queue-'.$this->queue['id'].'.json',$this->queue);
+            if($acknowledged)dub_write($this->tmp.'/active.used',$generation);
             dub_debug('handoff',array('phase'=>'startup_position','handoff_target'=>$position,'playlist_index'=>$index));
         } elseif(!$this->queue['launched']) {
             dub_write($this->tmp.'/active.json',array('generation'=>$generation,'url'=>$this->base.'/cgi-bin/plugins/yandex_dune_bridge/playlist/'.$this->queue['id'].'.m3u',
@@ -478,7 +489,9 @@ class DubBridge {
     public $tailWaiting=false,$tailDeadline=0,$tailCheckAt=0;
     public $startupMusic=false,$startupPositionWait=false;
     public $radioStation='',$radioMetadataHash='';
-    public $initialHandoff=true,$trackType='',$switchUntil=0;
+    public $initialHandoff=true,$trackType='',$switchUntil=0,$switchStopAt=0;
+    public $radioWaitId='',$radioWaitUntil=0,$radioRetryAt=0;
+    public $switchPreviousCaption='',$switchSourceUntil=0;
     public $handoffTarget=null,$handoffResult='',$handoffAt=0,$cachedSeekable=false;
     public $handoffVersion='',$handoffProgressVersion='';
     public $startupStartedAt=0,$streamSeen=false,$startupResumeAfter=0;
@@ -496,7 +509,7 @@ class DubBridge {
     }
     function logCode($code) {
         $this->error=$code; dub_diagnostic($this->tmp,$code,$this->format);
-        if(in_array($code,array('player_starting','player_started','player_failed','ownership_lost','station_lost'),true))
+        if(in_array($code,array('player_starting','player_started','player_failed','ownership_lost','station_lost','player_closed'),true))
             dub_write($this->tmp.'/last-playback.json',array('code'=>$code,'failure'=>$this->failure,'format'=>$this->format,'decoder'=>$this->decoder,'handoff_target'=>$this->handoffTarget,'handoff_result'=>$this->handoffResult,'updated'=>time()));
     }
     function volume($v) {
@@ -534,6 +547,8 @@ class DubBridge {
     }
     function disconnect($code='bridge_disconnected') {
         $this->nativeSeen=false;$this->playerExitAt=0;$this->nativePlaylistVersion='';
+        $this->radioWaitId='';$this->radioWaitUntil=0;$this->radioRetryAt=0;$this->switchStopAt=0;
+        $this->switchPreviousCaption='';$this->switchSourceUntil=0;
         $this->cancelLoading();
         $this->switchUntil=0; $this->trackType='';
         $this->enabled=false; $this->pending=false; $this->retryPlayer=null; $this->stage=$code==='player_failed'?'failed':'idle'; $this->dune->invalidate();
@@ -644,16 +659,19 @@ class DubBridge {
         // Preserve enabled state and the original Station volume across a
         // music/radio engine change. Never connect again with a zero volume.
         $this->nativeSeen=false;$this->playerExitAt=0;$this->nativePlaylistVersion='';
-        $this->stage='switching'; $this->pending=false; $this->switchUntil=microtime(true)+12;
+        $this->stage='switching'; $this->pending=false; $this->switchUntil=microtime(true)+12;$this->switchStopAt=microtime(true)+1;
         $this->dune->stop($this->caption);
         $this->dune->releasePendingSlots();
     }
     function checkSwitch() {
         if($this->stage!=='switching') return false;
         $s=$this->dune->status();
-        if($this->dune->idle($s)) {
+        if($this->dune->idleForLaunch($s)) {
+            // The GUI can report the old radio URL again after the STOP/idle
+            // snapshot, even while the new Hi-Fi decoder is already opening.
+            $this->switchPreviousCaption=$this->caption;$this->switchSourceUntil=microtime(true)+45;
             $this->dune->revoke($this->generation); $this->releaseRetired(); $this->dune->endQueue();
-            $this->caption=''; $this->previousCaption=''; $this->generation=''; $this->trackId=null; $this->trackType='';
+            $this->caption=''; $this->previousCaption=$this->switchPreviousCaption; $this->generation=''; $this->trackId=null; $this->trackType='';
             $this->gapUntil=0; $this->lastOwnedAt=0; $this->switchUntil=0; $this->attempt=0; $this->stage='waiting';
             $p=dub_get($this->state,'playerState',array()); $this->dune->selectSession(dub_get($p,'type'));
             $this->initialHandoff=dub_get($p,'type')==='Track';$this->handoffPhase='';$this->handoffStarted=0;$this->muteDeadline=0;
@@ -662,13 +680,22 @@ class DubBridge {
             if($p && dub_get($this->state,'playing',false)) $this->beginTrack($p);
         } elseif(microtime(true)>$this->switchUntil) { $this->failure='DUNE_SWITCH_TIMEOUT'; $this->disconnect('player_failed'); }
         elseif(!$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s)) $this->disconnect('ownership_lost');
-        else $this->dune->stopEndingQueue($s);
+        elseif($this->dune->owns($s,$this->caption) && dub_get($s,'playback_state')!=='deinitializing' && microtime(true)>=$this->switchStopAt) {
+            // STOP may have been requested while the old URL was still blank.
+            // Recheck exact ownership when the native decoder finally appears.
+            $this->switchStopAt=microtime(true)+1;$this->dune->stop($this->caption);
+        } else $this->dune->stopEndingQueue($s);
         return true;
     }
     function beginTrack($p) {
         $s=$this->dune->status();
         if($this->watchPlayerClosed($s))return;
+        // A second source change may arrive before the first replacement has
+        // published its URL. Keep the exact still-visible bridge handle for
+        // the engine-switch ownership check as well as ordinary track changes.
+        if($this->pending && !$this->dune->owns($s,$this->caption) && $this->dune->owns($s,$this->previousCaption))$this->caption=$this->previousCaption;
         if(!empty($this->dune->hifiAvailable) && $this->caption!=='' && $this->dune->hifi!==(dub_get($p,'type')!=='FmRadio')) { $this->switchSession($p,$s); return; }
+        if(dub_get($p,'type')!=='FmRadio'){$this->radioWaitId='';$this->radioWaitUntil=0;}
         if(dub_get($p,'type')==='FmRadio')$this->candidates=array('mp3'); // Preserve the stable radio retry policy.
         elseif($this->attempt===0 && ($this->caption==='' || $this->trackType==='FmRadio') && method_exists($this->dune,'musicCandidates'))$this->candidates=$this->dune->musicCandidates();
         if($this->initialHandoff && $this->caption==='' && !$this->initialMuted()){$this->voiceVolume();$this->stage='muting';return;}
@@ -678,7 +705,7 @@ class DubBridge {
         if(dub_get($s,'playback_state')==='deinitializing' && !$this->gapAllowed($s)) { $this->failure='DUNE_STOPPING'; $this->disconnect('player_failed'); return; }
         if($this->pending && !$this->dune->owns($s,$this->caption) && $this->dune->owns($s,$this->previousCaption)) $this->caption=$this->previousCaption;
         $idle=$this->dune->idle($s) || ($this->caption==='' && method_exists($this->dune,'idleForLaunch') && $this->dune->idleForLaunch($s));
-        if(!$idle && !$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s)) { $this->disconnect('ownership_lost'); return; }
+        if(!$idle && !$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s) && !$this->switchEcho($s)) { $this->disconnect('ownership_lost'); return; }
         // Retain the old lease and mute during an owned track transition; restore on failure.
         if($this->muteArmed) $this->voiceVolume();
         $this->dune->invalidate();
@@ -696,10 +723,19 @@ class DubBridge {
                 if($info['codec']!==$this->candidates[$this->attempt]) throw new Exception('unsupported_content');
             } else { $this->disconnect('unsupported_content'); return; }
         } catch(Exception $e) {
+            if(dub_get($p,'type')==='FmRadio' && $e->getMessage()==='radio_state') {
+                if($this->radioWaitId!==$this->trackId || !$this->radioWaitUntil){
+                    $this->radioWaitId=$this->trackId;$this->radioWaitUntil=microtime(true)+12;
+                    dub_debug('handoff',array('phase'=>'radio_source_waiting'));
+                }
+                if(microtime(true)>$this->radioWaitUntil){$this->failure='RADIO_SOURCE_TIMEOUT';$this->disconnect('player_failed');return;}
+                $this->stage='radio_waiting';$this->radioRetryAt=microtime(true)+0.75;return;
+            }
             $this->failure=dub_playback_failure($e,'MUSIC');
             if(dub_get($p,'type')==='Track' && ++$this->attempt<count($this->candidates)) { $this->beginTrack($p); return; }
             $this->disconnect('player_failed'); return;
         }
+        $this->radioWaitId='';$this->radioWaitUntil=0;$this->radioRetryAt=0;$this->failure='';
         $info['transition']=$this->transitionMode;
         $info['duration']=(int)dub_get($p,'duration',-1);
         $info['title']=dub_media_text(dub_get($p,'title',''),'Музыка');
@@ -740,7 +776,7 @@ class DubBridge {
         $this->handoffVersion='';$this->handoffProgressVersion='';
         $this->startupMusic=!empty($info['music_stream']);$this->startupPositionWait=false;
         $this->cachedSeekable=!empty($info['music_stream']) || (!empty($info['file']) && dub_audio_cache_path($this->tmp,$info['file'])!=='');
-        $this->previousCaption=$this->caption;
+        $this->previousCaption=$this->caption!==''?$this->caption:$this->switchPreviousCaption;
         if($this->generation!=='') $this->retiredGenerations[]=$this->generation;
         $this->generation=method_exists($this->dune,'reserve')?$this->dune->reserve($info):dub_random(); $this->gapUntil=0; $this->format=$info['codec']; $this->pending=true; $this->playing=true; $this->progressStart=null;
         $this->startupStartedAt=microtime(true); $this->streamSeen=false;$this->startupResumeAfter=0;
@@ -769,7 +805,7 @@ class DubBridge {
         $p=dub_get($this->state,'playerState',array()); $s=$this->dune->status();
         if((string)dub_get($p,'id','')!==(string)dub_get($this->loadingPlayer,'id','')) { $this->cancelLoading(); $this->trackId=null; return true; }
         $idle=$this->dune->idle($s) || ($this->caption==='' && method_exists($this->dune,'idleForLaunch') && $this->dune->idleForLaunch($s));
-        if(!$idle && !$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s)) { $this->disconnect('ownership_lost'); return true; }
+        if(!$idle && !$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s) && !$this->switchEcho($s)) { $this->disconnect('ownership_lost'); return true; }
         if($this->tailWaiting) {
             $now=microtime(true);
             if(!dub_get($this->state,'playing',false))$this->tailDeadline+=max(0,$now-$this->tailCheckAt);
@@ -842,8 +878,12 @@ class DubBridge {
         $owns=$this->caption!=='' && $this->dune->owns($s,$this->caption);
         $version=(string)dub_get($s,'playlist_version','');
         if($owns && preg_match('/^[1-9][0-9]*$/D',$version))$this->nativePlaylistVersion=$version;
+        // This is also the acknowledgement for an initial launch whose HTTP
+        // reply timed out. Only an exact new bridge URL can establish it.
+        if($owns && $this->pending && $this->caption===$this->generation &&
+           (string)@file_get_contents($this->tmp.'/active.used')!==$this->generation)dub_write($this->tmp.'/active.used',$this->generation);
         $state=array('player_state'=>dub_get($s,'player_state',''),'playback_state'=>dub_get($s,'playback_state',''),
-            'decoder'=>strtoupper((string)dub_get($s,'audio_track.0.codec','')),'owned'=>(bool)$owns,
+            'decoder'=>strtoupper((string)dub_get($s,'audio_track.0.codec','')),'owned'=>(bool)$owns,'previous_owned'=>$this->previousCaption!=='' && $this->dune->owns($s,$this->previousCaption),
             'has_url'=>dub_get($s,'playback_url','')!=='','buffering'=>(int)dub_get($s,'playback_is_buffering',-1));
         $signature=json_encode($state);$now=microtime(true);
         if($signature!==$this->nativeDiagSignature || (($this->pending || $this->loadingJob!=='') && $now-$this->nativeDiagAt>=10)) {
@@ -885,8 +925,10 @@ class DubBridge {
         if(!$this->initialHandoff || $this->trackType!=='Track')return false;
         $now=microtime(true);$p=dub_get($this->state,'playerState',array());
         if(!$this->handoffStarted)$this->handoffStarted=$now;
-        if($now-$this->handoffStarted>35){$this->failure='DUNE_SYNC_TIMEOUT';$this->handoffResult='failed';$this->disconnect('player_failed');return true;}
+        // Use the existing bounded decoder deadline, including its first-data
+        // allowance. A second 35-second timer used to abort a valid cold start.
         if(!$this->dune->owns($s,$this->caption))return false;
+        if($now>min($this->deadline,$this->startupStartedAt+60)){$this->failure='DUNE_SYNC_TIMEOUT';$this->handoffResult='failed';$this->disconnect('player_failed');return true;}
         if(!$this->initialMuted()){$this->voiceVolume();return true;}
         if((string)dub_get($p,'id','')!==$this->trackId || dub_get($p,'type')!=='Track' || !dub_get($this->state,'playing',false))return true;
         if($this->handoffPhase!=='startup'){$this->failure='DUNE_START_POSITION_UNAVAILABLE';$this->disconnect('player_failed');return true;}
@@ -902,6 +944,11 @@ class DubBridge {
     function canControl() {
         $s=$this->dune->status();
         return $this->dune->owns($s,$this->caption) && !in_array(dub_get($s,'playback_state'),array('deinitializing','stopped'),true);
+    }
+    function switchEcho($s) {
+        return $this->switchPreviousCaption!=='' && microtime(true)<$this->switchSourceUntil &&
+            dub_get($s,'android_app_active','0')!=='1' && dub_get($s,'is_video','0')!=='1' &&
+            $this->dune->owns($s,$this->switchPreviousCaption);
     }
     function gapAllowed($s) {
         if(dub_get($s,'android_app_active','0')==='1' || dub_get($s,'is_video','0')==='1') return false;
@@ -939,6 +986,12 @@ class DubBridge {
         }
         if($this->pending && method_exists($this->dune,'extendArtworkOpening'))$this->dune->extendArtworkOpening($this->generation,$this->deadline);
         if($this->checkSwitch()) return;
+        if($this->stage==='radio_waiting') {
+            if(microtime(true)>$this->radioWaitUntil){$this->failure='RADIO_SOURCE_TIMEOUT';$this->disconnect('player_failed');return;}
+            $p=dub_get($this->state,'playerState',array());
+            if($p && dub_get($this->state,'playing',false) && microtime(true)>=$this->radioRetryAt)$this->beginTrack($p);
+            return;
+        }
         if($this->checkLoading()) return;
         if($this->pending && method_exists($this->dune,'advance')) {
             $deferred=method_exists($this->dune,'launchDeferred') && $this->dune->launchDeferred($this->generation);
@@ -995,6 +1048,7 @@ class DubBridge {
                 $pos=(float)dub_get($p,'progress',0)+(dub_get($this->state,'playing',false)?max(0,microtime(true)-$this->stateTs):0);
                 $stream=dub_read($this->tmp.'/stream-'.$this->generation.'.json');
                 $this->initialHandoff=false;
+                $this->switchPreviousCaption='';$this->switchSourceUntil=0;
                 $this->pending=false;$this->gapUntil=0;$this->stage='playing';$this->lastOwnedAt=microtime(true);
                 $this->lastOwnedPosition=$position;$this->lastOwnedDuration=(float)dub_get($s,'playback_duration',0);$this->failure='';$this->releaseRetired();
                 $codec=strtoupper((string)dub_get($s,'audio_track.0.codec',''));

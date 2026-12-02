@@ -1,0 +1,9 @@
+TOTAL 22 progressive Hi-Fi checks passed
+PASS first music launches from stopped OSD
+PASS music-to-radio accepts stopped OSD after STOP
+PASS engine switch stops a late owned decoder once its URL appears
+PASS radio selection waits for delayed appState then starts same station
+PASS missing radio source has bounded timeout and restores Station
+PASS engine switch never stops a foreign movie
+PASS cold startup uses decoder deadline instead of conflicting 35-second timeout
+REGRESSION316 {"first music launches from stopped OSD":true,"music-to-radio accepts stopped OSD after STOP":true,"engine switch stops a late owned decoder once its URL appears":true,"radio selection waits for delayed appState then starts same station":true,"missing radio source has bounded timeout and restores Station":true,"engine switch never stops a foreign movie":true,"cold startup uses decoder deadline instead of conflicting 35-second timeout":true}

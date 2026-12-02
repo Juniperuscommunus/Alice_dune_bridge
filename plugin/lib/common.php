@@ -1,5 +1,5 @@
 <?php
-define('DUB_VERSION','3.1.5');
+define('DUB_VERSION','3.1.6');
 /* PHP 5.3 compatible. Never pass credentials to a shell or a logger. */
 function dub_get($a, $k, $default = null) { return is_array($a) && isset($a[$k]) ? $a[$k] : $default; }
 function dub_json($raw) {
@@ -132,7 +132,7 @@ function dub_diagnostic($tmp, $code, $format = '') {
     $codes = array('service_ready','service_stopped','runtime_missing','network_retry','login_failed','login_ok',
         'station_connected','station_lost','cloud_connected','bridge_waiting','bridge_disconnected','player_busy',
         'player_starting','player_started','player_failed','ownership_lost','restore_pending','volume_restored',
-        'unsupported_content','stream_failed','station_pause','station_play','track_changed','scenario_connect','scenario_disconnect');
+        'unsupported_content','stream_failed','station_pause','station_play','track_changed','scenario_connect','scenario_disconnect','player_closed');
     if (!in_array($code, $codes, true)) $code = 'network_retry';
     if(!in_array($format,array('flac-mp4','flac','aac-mp4','mp3','m3u8'),true))$format='';
     dub_debug('bridge_event',array('code'=>$code,'format'=>$format));
