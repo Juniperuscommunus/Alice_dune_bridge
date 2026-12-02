@@ -1,0 +1,3 @@
+c1c324e7cadcefc7a80029eac1bce859a8e81b0d67e410801372261b3d18dbd9  dune_plugin_alice_dune_bridge_3.1.7.zip
+35e1584ea52925fac3b88942056af83cc36e2e9d7257e8ca11f4844e2049bedc  dune_plugin_alice_dune_bridge_3.1.7.tar.gz
+b0aa707a53d065c6e940c8e02c3deea0f73aa769421b533461622664712900ce  alice_dune_bridge_3.1.7_sources.zip

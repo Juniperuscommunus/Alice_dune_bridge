@@ -4,13 +4,13 @@
   <name>yandex_dune_bridge</name>
   <next_check_update_timeout>21600</next_check_update_timeout>
   <plugin_version_descriptor>
-    <version_index>3016</version_index>
-    <version>3.1.6</version>
+    <version_index>3017</version_index>
+    <version>3.1.7</version>
     <beta>no</beta>
     <critical>no</critical>
-    <url>https://raw.githubusercontent.com/Juniperuscommunus/Alice_dune_bridge/main/packages/dune_plugin_alice_dune_bridge_3.1.6.tar.gz</url>
-    <md5>df6c7a6de46d39021afc7296d3e89ad4</md5>
-    <size>6279168</size>
-    <caption>Alice Dune bridge 3.1.6</caption>
+    <url>https://raw.githubusercontent.com/Juniperuscommunus/Alice_dune_bridge/main/packages/dune_plugin_alice_dune_bridge_3.1.7.tar.gz</url>
+    <md5>a45d15a06d5706d3c484041a8268c8e1</md5>
+    <size>6266880</size>
+    <caption>Alice Dune bridge 3.1.7</caption>
   </plugin_version_descriptor>
 </dune_plugin_update_info>

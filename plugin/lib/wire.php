@@ -263,15 +263,9 @@ function dub_pb_fields($s) {
 }
 function dub_radio($data) {
     // AlexxIT utils.get_radio_info: appState[6][3][7] -> scenario_meta.queue_item[7][1].
-    $app=dub_get(dub_get($data,'extra',array()),'appState','');
-    if(!is_string($app) || $app==='')throw new Exception('radio_state');
-    try {
-        $s=base64_decode($app,true); if($s===false) throw new Exception('radio_state');
-        foreach(array(6,3,7) as $tag) { $f=dub_pb_fields($s); if(!isset($f[$tag])) throw new Exception('radio_state'); $s=$f[$tag]; }
-        $meta=dub_json($s);$item=dub_get(dub_get($meta,'scenario_meta',array()),'queue_item','');
-        if(!is_string($item) || $item==='')throw new Exception('radio_state');
-        $s=base64_decode($item,true);if($s===false)throw new Exception('radio_state');
-        foreach(array(7,1) as $tag) { $f=dub_pb_fields($s); if(!isset($f[$tag])) throw new Exception('radio_state'); $s=$f[$tag]; }
-    } catch(Exception $e){throw new Exception('radio_state');}
+    $s=base64_decode($data['extra']['appState'],true); if($s===false) throw new Exception('radio_state');
+    foreach(array(6,3,7) as $tag) { $f=dub_pb_fields($s); if(!isset($f[$tag])) throw new Exception('radio_state'); $s=$f[$tag]; }
+    $meta=dub_json($s); $s=base64_decode($meta['scenario_meta']['queue_item'],true);
+    foreach(array(7,1) as $tag) { $f=dub_pb_fields($s); if(!isset($f[$tag])) throw new Exception('radio_state'); $s=$f[$tag]; }
     dub_safe_upstream($s); return array('url'=>$s,'codec'=>'m3u8');
 }

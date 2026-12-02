@@ -15,7 +15,7 @@ function sourceEnd306($b,$h,$id){$progress=(float)dub_get(dub_get($b->state,'pla
 $d=new DubDune($dir.'/tmp',$base.'/plugin');$h=new Native306();$h->d=$d;$d->http=$h;$d->configureHifi($probe);
 $jobs=new PreparedJobs($dir.'/tmp',$base.'/plugin');$d->audioJobs=$jobs;$music=new MusicAdapter();$music->codec='flac';
 $b=new DubBridge($d,$music,function($p){},$dir.'/data',$dir.'/tmp','midi');
-$b->update(music306('first306',42));$b->connect();ackMute($b);$jobs->ready($b->loadingJob);step($b);finish306($b,$h);
+$b->update(music306('first306',42));$b->connect();$jobs->ready($b->loadingJob);step($b);finish306($b,$h);
 check(seeks306($h)===1 && $b->handoffResult==='requested' && $b->handoffTarget>=42 && $b->handoffTarget<=46,'first music track synchronizes once to current Station position');
 step($b);$h->s['playback_position']=(string)($b->handoffTarget+1);step($b);check(!$b->pending && $b->handoffResult==='confirmed','first synchronization is acknowledged');
 $first=$b->generation;$slot=$d->queueIndex;sourceEnd306($b,$h,'first306');$b->update(music306('second306'));$job=$b->loadingJob;$jobs->ready($job);$beforeNext=$h->nexts;step($b);
@@ -46,7 +46,7 @@ $b->disconnect();
 
 function radio306($id,$title){$m=state($id);$m['state']['playerState']['type']='FmRadio';$m['state']['playerState']['title']=$title;
     $m['extra']=array('appState'=>base64_encode(hifiPb(6,hifiPb(3,hifiPb(7,json_encode(array('scenario_meta'=>array('queue_item'=>base64_encode(hifiPb(7,hifiPb(1,'https://radio.invalid/'.$id.'.m3u8')))))))))));return $m;}
-$radio=radio306('fm-a306','Маруся ФМ');$b->update($radio);$b->connect();ackMute($b);$jobs->ready($b->loadingJob);$beforeRadioLaunch=$h->launches;step($b);finish306($b,$h);
+$radio=radio306('fm-a306','Маруся ФМ');$b->update($radio);$b->connect();$jobs->ready($b->loadingJob);$beforeRadioLaunch=$h->launches;step($b);finish306($b,$h);
 check(!$d->hifi && $d->nativeQueue && $d->queue['ext']==='m3u8' && $h->launches===$beforeRadioLaunch+1,'radio opens one ordinary-player HLS playlist');
 $commands=count($h->commands);$beforeRadioNext=$h->nexts;
 foreach(array(array('fm-b306','Радио Дача'),array('fm-c306','Коммерсантъ FM')) as $station){$b->update(radio306($station[0],$station[1]));$jobs->ready($b->loadingJob);step($b);finish306($b,$h);check($b->enabled && !$b->pending && $d->owns($h->s,$b->caption),'radio target confirms in original queue');}
