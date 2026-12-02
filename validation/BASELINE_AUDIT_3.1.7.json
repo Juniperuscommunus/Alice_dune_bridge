@@ -1,0 +1,19 @@
+{
+  "baseline": "original 3.0.7 source with diagnostic calls",
+  "published_baseline_commit": "43f793d9d7cc46aad4ddf1b317fb37e430248a43",
+  "changed_runtime_files": [
+    "dune_plugin.xml",
+    "main.php",
+    "lib/bridge.php",
+    "lib/common.php",
+    "lib/debug.php"
+  ],
+  "transport_restored_byte_for_byte": true,
+  "audio_cgi_unchanged": true,
+  "music_stream_unchanged": true,
+  "hls_unchanged": true,
+  "bridge_delta": "isolated close observer only; original diagnostic calls retained",
+  "main_delta": "existing layout gap from 3.1.6 retained",
+  "manifest_delta": "release version and online update metadata only; entry points identical",
+  "common_delta": "release version and existing compact diagnostic event forwarding"
+}

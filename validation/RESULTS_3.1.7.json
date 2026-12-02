@@ -1,0 +1,722 @@
+{
+  "version": "3.1.7",
+  "baseline": "3.0.7",
+  "hardware": "not run",
+  "results": [
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/bin/artwork_cleanup.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\bin\\artwork_cleanup.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/bin/preflight.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\bin\\preflight.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/cgi/audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\audio.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/cgi/playlist.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\playlist.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/cgi/qr.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\qr.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\artwork.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/audio_cache.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\audio_cache.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\bridge.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/common.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\common.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/debug.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\debug.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/external_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\external_artwork.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/hls.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\hls.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/lease_gc.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\lease_gc.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/login.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\login.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/mp3_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\mp3_metadata.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/mp4_flac.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\mp4_flac.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/music_stream.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\music_stream.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/queue.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\queue.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/queue_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\queue_probe.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/radio_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\radio_artwork.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/radio_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\radio_metadata.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/scenarios.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\scenarios.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/wire.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\wire.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/yandex.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\yandex.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/lib/ynison_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\ynison_probe.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/main.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\main.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/prepare_audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\prepare_audio.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/service.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\service.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "syntax",
+      "name": "plugin/vendor/qrcode.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\vendor\\qrcode.php\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "dialogs202.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "persistent_hifi.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "mp3_metadata.php",
+      "passed": true,
+      "output": "TOTAL 11 metadata checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "covers203.php",
+      "passed": true,
+      "output": "TOTAL 32 cover checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "cover_worker203.php",
+      "passed": true,
+      "output": "TOTAL 13 cover worker checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "buttons206.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 7 update 2.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "universal207.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 7 update 2.0.7 checks passed\nTOTAL 41 universal 2.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "bridge_dialog209.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.7 checks passed\nTOTAL 12 bridge feedback 2.0.9 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "wave213.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 5 ordinary music command checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "screensaver213.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 12 screensaver startup 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "skip215.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 16 manual skip 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "external220.php",
+      "passed": true,
+      "output": "TOTAL 24 external artwork checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "music300.php",
+      "passed": true,
+      "output": "TOTAL 26 music v3 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "cover_early221.php",
+      "passed": true,
+      "output": "TOTAL 20 early-cover transition checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "radio303.php",
+      "passed": true,
+      "output": "TOTAL 458 radio 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "cover_startup304.php",
+      "passed": true,
+      "output": "TOTAL 23 startup cover checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "transitions305.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 27 transition 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "eof306.php",
+      "passed": true,
+      "output": "TOTAL 7 EOF 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "playback306.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 22 playback 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "startup307.php",
+      "passed": true,
+      "output": "TOTAL 21 startup 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "diagnostics310.php",
+      "passed": true,
+      "output": "TOTAL 7 compact diagnostics checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/bin/artwork_cleanup.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\bin\\artwork_cleanup.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/bin/preflight.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\bin\\preflight.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/cgi/audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\audio.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/cgi/playlist.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\playlist.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/cgi/qr.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\cgi\\qr.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\artwork.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/audio_cache.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\audio_cache.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\bridge.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/common.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\common.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/debug.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\debug.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/external_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\external_artwork.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/hls.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\hls.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/lease_gc.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\lease_gc.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/login.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\login.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/mp3_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\mp3_metadata.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/mp4_flac.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\mp4_flac.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/music_stream.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\music_stream.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/queue.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\queue.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/queue_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\queue_probe.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/radio_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\radio_artwork.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/radio_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\radio_metadata.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/scenarios.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\scenarios.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/wire.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\wire.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/yandex.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\yandex.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/lib/ynison_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\lib\\ynison_probe.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/main.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\main.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/prepare_audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\prepare_audio.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/service.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\service.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "syntax",
+      "name": "plugin/vendor/qrcode.php",
+      "passed": true,
+      "output": "No syntax errors detected in C:\\workspace\\Alice_dune_bridge_3.1.7\\plugin\\vendor\\qrcode.php\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "dialogs202.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "persistent_hifi.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "mp3_metadata.php",
+      "passed": true,
+      "output": "TOTAL 11 metadata checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "covers203.php",
+      "passed": true,
+      "output": "TOTAL 32 cover checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "cover_worker203.php",
+      "passed": true,
+      "output": "TOTAL 13 cover worker checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "buttons206.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 7 update 2.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "universal207.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 7 update 2.0.7 checks passed\nTOTAL 41 universal 2.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "bridge_dialog209.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.7 checks passed\nTOTAL 12 bridge feedback 2.0.9 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "wave213.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 5 ordinary music command checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "screensaver213.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 12 screensaver startup 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "skip215.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 16 manual skip 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "external220.php",
+      "passed": true,
+      "output": "TOTAL 24 external artwork checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "music300.php",
+      "passed": true,
+      "output": "TOTAL 26 music v3 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "cover_early221.php",
+      "passed": true,
+      "output": "TOTAL 20 early-cover transition checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "radio303.php",
+      "passed": true,
+      "output": "TOTAL 458 radio 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "cover_startup304.php",
+      "passed": true,
+      "output": "TOTAL 23 startup cover checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "transitions305.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 27 transition 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "eof306.php",
+      "passed": true,
+      "output": "TOTAL 7 EOF 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "playback306.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 22 playback 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "startup307.php",
+      "passed": true,
+      "output": "TOTAL 21 startup 3.0.7 checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "diagnostics310.php",
+      "passed": true,
+      "output": "TOTAL 7 compact diagnostics checks passed\n"
+    },
+    {
+      "runtime": "php53",
+      "kind": "behavior",
+      "name": "rollback317.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 25 rollback/close checks passed\n"
+    },
+    {
+      "runtime": "php",
+      "kind": "behavior",
+      "name": "rollback317.php",
+      "passed": true,
+      "output": "TOTAL 22 progressive Hi-Fi checks passed\nTOTAL 25 rollback/close checks passed\n"
+    }
+  ],
+  "passed": true
+}

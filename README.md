@@ -1,20 +1,9 @@
-# Alice Dune bridge 3.1.6
+# Alice Dune bridge 3.1.7
 
-Standalone Yandex Station to Dune bridge, based on the user's attached 3.0.7.
-Music uses native Hi-Fi with the existing progressive FLAC/MP3 transport.
-Radio uses the ordinary native player and the original continuous HLS relay.
-No segmented M4A radio transport is included.
+Restore the 3.0.7 playback implementation after regressions in 3.1.x. Music uses the persistent Hi-Fi queue and radio uses the ordinary native HLS player, as in 3.0.7. The first song uses the original one-time post-launch synchronization.
 
-Install the ZIP over the existing plugin. Account configuration is retained.
-The entry is in Setup / Applications. Update checks use the repository's schema-2 feed.
+This release retains Settings entry points, the original icon configuration, JPG radio logos, compact opt-in diagnostics capped at 256 KiB, and online-update support. Closing confirmed playback disconnects the bridge and restores Station volume. Pause and intentional engine changes keep the bridge connected.
 
-Run the release checks with `python tests/run.py --php PATH_TO_PHP`, then
-`python build.py`. The build command only creates artifacts; it never publishes.
-The runner records the actual result in `validation/RESULTS_3.1.6.json`.
-Older tests retained from 3.0.7 describe historical behavior; the previous
-start-from-zero/seek expectations are superseded by `transitions315.php`.
+See [release notes](RELEASE_NOTES_3.1.7_RU.md) and [validation](VALIDATION_3.1.7.md). Hardware playback has **not** been tested for this build. Offline tests do not establish device stability.
 
-See RELEASE_NOTES_3.1.6_RU.md and VALIDATION_3.1.6.md.
-
-Entry points match the attached 3.0.7 manifest: Setup / Applications.
-See regression316.php for delayed native status and radio metadata replays.
+Build after successful offline validation: `python build.py`. The ZIP installer, update archive, source archive and checksums are generated in `dist`.

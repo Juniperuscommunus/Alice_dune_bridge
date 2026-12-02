@@ -24,7 +24,7 @@ $reply=$ui->handle(array('control_id'=>'debug_toggle'));check(DubDebug::enabled(
 $file=$usb.'/Alice/yandex_dune_bridge.log';check(is_file($file),'journal in Alice on USB');
 $root=$ui->rootDefs();check($root[4]['specific_def']['caption']==='Выключить','toggle changes to disable');
 $info=$reply['data']['post_action']['data']['defs'];check(strpos($info[0]['specific_def']['caption'],'корневой каталог')!==false,'enable explains USB location');
-$log=file_get_contents($file);check(strpos($log,'3.0.7')!==false && strpos($log,'tv175q')!==false && strpos($log,'260827_0003_r25')!==false,'header contains plugin, model and firmware');
+$log=file_get_contents($file);check(strpos($log,'3.1.7')!==false && strpos($log,'tv175q')!==false && strpos($log,'260827_0003_r25')!==false,'header contains plugin, model and firmware');
 check(strpos($log,'DUNE_PROTOCOL_OLD')!==false && strpos($log,'STATION_WSS_CONNECT')!==false,'snapshot captures capability and station failures');
 dub_debug('test',array('token'=>'SENSITIVE_TOKEN','cookie'=>'SENSITIVE_COOKIE','response'=>array('playback_url'=>'https://user:SENSITIVE_PASS@server.invalid/file?sign=SENSITIVE_SIGN','title'=>'SENSITIVE_TITLE','mystery'=>'SENSITIVE_UNKNOWN','player_state'=>'navigator','playback_position'=>'15')));
 $log=file_get_contents($file);foreach(array('SENSITIVE_TOKEN','SENSITIVE_COOKIE','SENSITIVE_PASS','SENSITIVE_SIGN','SENSITIVE_TITLE','SENSITIVE_UNKNOWN','SENSITIVE_SYSINFO') as $secret)check(strpos($log,$secret)===false,'redacts '.$secret);
@@ -57,4 +57,4 @@ $s=DubDebug::settings();$s['ino']='invalid';dub_write($dir.'/data/debug.json',$s
 check(DubDebug::disable(),'can turn off with missing/replaced USB');
 // A directory named like the log simulates a non-writable destination even under an admin test account.
 unlink($file);mkdir($file);check(!DubDebug::enable() && !DubDebug::enabled(),'unwritable destination fails without enabling');rmdir($file);
-echo 'TOTAL '.$checks." debug 3.0.7 checks passed\n";
+echo 'TOTAL '.$checks." debug 3.1.7 checks passed\n";
