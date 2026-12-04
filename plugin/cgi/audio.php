@@ -6,6 +6,7 @@ require_once dirname(__FILE__).'/../lib/hls.php';
 require_once dirname(__FILE__).'/../lib/radio_artwork.php';
 require_once dirname(__FILE__).'/../lib/queue.php';
 require_once dirname(__FILE__).'/../lib/audio_cache.php';
+require_once dirname(__FILE__).'/../lib/stream_status.php';
 if(!dub_is_loopback(dub_get($_SERVER,'REMOTE_ADDR'))) { header('Status: 403 Forbidden'); exit; }
 $paths=dub_paths(); DubDebug::init($paths[0],$paths[1]); $tmp=$paths[1]; $path=dub_get($_SERVER,'PATH_INFO','');
 if(!preg_match('~^/([a-f0-9]{32}(?:-[a-f0-9]{16})?)\.(mp3|mp4|m3u8|ts|bin|aac|flac)$~',$path,$m)) { header('Status: 404 Not Found'); exit; }
@@ -24,8 +25,15 @@ if(!empty($lease['ended']) && dub_get($lease,'expires',0)>=time()) { dub_queue_e
 if(empty($lease['url']) || dub_get($parent,'expires',0)<time() || dub_get($lease,'expires',0)<time()) { header('Status: 410 Gone'); exit; }
 
 $tracePath=$tmp.'/stream-'.$rootKey.'.json';
-$trace=function($code,$http,$bytes,$seekable=false) use ($tracePath,$method) { dub_debug('audio_stream',array('code'=>$code,'http_status'=>(int)$http,'bytes'=>(int)$bytes,'seekable'=>(bool)$seekable)); if($method==='GET') dub_write($tracePath,array('code'=>$code,'http'=>(int)$http,'bytes'=>(int)$bytes,'seekable'=>(bool)$seekable,'updated'=>time())); };
+$trace=function($code,$http,$bytes,$seekable=false,$curl=0,$phase='transfer') use ($tmp,$rootKey,$method) {dub_stream_status($tmp,$rootKey,$method,$code,$http,$bytes,$seekable,$curl,$phase);};
 $trace('requested',0,0);
+if(!empty($lease['native_hls']) && $m[2]==='m3u8') {
+    try {dub_safe_upstream($lease['url']);}catch(Exception $e){header('Status: 502 Bad Gateway');$trace('stream_invalid',0,0,false,0,'playlist');exit;}
+    // Let the native player fetch HTTPS HLS. The PHP 5.3 network backend can
+    // time out on these radio CDNs while the native client plays the same URL.
+    header('Status: 302 Found');header('Location: '.$lease['url']);header('Cache-Control: no-store');
+    $trace('redirect',302,0,false,0,'playlist');exit;
+}
 if(!empty($lease['music_plan'])) {dub_music_serve($lease,$tmp,$rootKey,$method,dub_get($_SERVER,'HTTP_RANGE',''),$trace);exit;}
 if(!empty($lease['file'])) {
     $file=dub_audio_cache_path($tmp,$lease['file']);
@@ -63,7 +71,11 @@ if($m[2]==='m3u8') {
         $trace('data',$http->lastStatus,strlen($body));
         $body=dub_hls($body,$http->lastUrl,$tmp,$rootKey,$parent['expires']);
         header('Content-Type: application/vnd.apple.mpegurl'); header('Cache-Control: no-store'); header('Content-Length: '.strlen($body)); if($method!=='HEAD') echo $body;
-    } catch(Exception $e) { $trace('network',$http->lastStatus,0); header('Status: 502 Bad Gateway'); dub_diagnostic($tmp,'stream_failed'); }
+    } catch(Exception $e) {
+        $code=$e instanceof DubHttpException?'network':($e->getMessage()==='hls_invalid'?'hls_invalid':'stream_invalid');
+        $trace($code,isset($http)?$http->lastStatus:0,0,false,$e instanceof DubHttpException?$e->curlCode:0,'playlist');
+        header('Status: 502 Bad Gateway'); dub_diagnostic($tmp,'stream_failed');
+    }
     exit;
 }
 $artCandidate=!empty($lease['art_eligible']) && !empty($parent['cover_tag']);
@@ -103,5 +115,7 @@ curl_setopt($c,CURLOPT_WRITEFUNCTION,function($c,$chunk) use ($sendHeaders,&$res
     $output=$artFilter && $responseStatus===200?$artFilter->feed($chunk):$chunk;
     if($output!=='') { $sendHeaders(); echo $output; @flush(); } $received+=strlen($chunk); return strlen($chunk);
 });
-$ok=curl_exec($c); if($artFilter) { $tail=$artFilter->finish(); if($tail!=='') { $sendHeaders(); echo $tail; @flush(); } } if(!$received) $trace($ok===false?'network':'response',$responseStatus,0); $sendHeaders(); curl_close($c); unset($c);
-if($ok===false && is_file($rootLease)) dub_diagnostic($tmp,'stream_failed');
+$ok=curl_exec($c);$curlError=curl_errno($c); if($artFilter) { $tail=$artFilter->finish(); if($tail!=='') { $sendHeaders(); echo $tail; @flush(); } } if(!$received) $trace($ok===false?'network':'response',$responseStatus,0); $sendHeaders(); curl_close($c); unset($c);
+if($ok===false && is_file($rootLease) && !connection_aborted()){
+    $trace('network',$responseStatus,$received,false,$curlError,'segment');dub_diagnostic($tmp,'stream_failed');
+}

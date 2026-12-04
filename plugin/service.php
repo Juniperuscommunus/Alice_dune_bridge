@@ -12,7 +12,7 @@ require_once dirname(__FILE__).'/lib/login.php';
 require_once dirname(__FILE__).'/lib/queue_probe.php';
 require_once dirname(__FILE__).'/lib/ynison_probe.php';
 $root=dirname(__FILE__); $paths=dub_paths(getenv('DUB_DATA'),getenv('DUB_TMP')); $data=$paths[0]; $tmp=$paths[1];
-dub_dir($data); dub_dir($tmp); DubDebug::init($data,$tmp); $control=dub_control_dir(); dub_dir($control);
+dub_dir($data); dub_dir($tmp); DubDebug::init($data,$tmp); DubDebug::resumeSelected(); $control=dub_control_dir(); dub_dir($control);
 if(is_file($control.'/uninstall.flag') || is_file($control.'/stopping.flag') || is_file($tmp.'/uninstall.flag')) exit;
 $config=dub_read($data.'/config.json',array('autostart'=>true,'station'=>''));
 $mode=getenv('DUB_MODE'); if(!$mode) $mode='boot';
@@ -347,6 +347,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
         }
         $lastGC=time();
     }
+    DubNetworkJournal::kick();
     usleep(100000);
 }
 $ynisonProbe->finish('YN_STOPPED');

@@ -1,0 +1,8 @@
+{
+  "version": "3.1.8",
+  "version_index": 3022,
+  "expected_sha256": {
+    "dune_plugin_alice_dune_bridge_3.1.8.tar.gz": "2dae7ea0384ca8b179e584c92d803a4fdc508b5e1f1b5ba6484d0aeae35f93e4",
+    "dune_plugin_alice_dune_bridge_3.1.8.zip": "16dea807c98b682b8a104630eef421a282d955cf52114e9e7131a357b1efc469"
+  }
+}

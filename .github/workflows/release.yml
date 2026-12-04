@@ -1,0 +1,52 @@
+name: Publish stable 3.1.8
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE_3.1.8.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-3.1.8
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build and verify packages
+        run: |
+          python3 build.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          request=json.loads(Path('RELEASE_3.1.8.json').read_text())
+          for name,expected in request['expected_sha256'].items():
+              actual=hashlib.sha256((Path('dist')/name).read_bytes()).hexdigest()
+              assert actual==expected,(name,actual,expected)
+          PY
+      - name: Publish update package and feed
+        run: |
+          mkdir -p packages
+          cp dist/dune_plugin_alice_dune_bridge_3.1.8.zip packages/
+          cp dist/dune_plugin_alice_dune_bridge_3.1.8.tar.gz packages/
+          cp dist/alice_dune_bridge_3.1.8_sources.zip packages/
+          cp dist/SHA256SUMS.txt packages/SHA256SUMS_3.1.8.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add packages/*3.1.8* update_info.xml
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish 3.1.8 packages and update feed'
+            git push origin HEAD:main
+          fi
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v3.1.8 >/dev/null 2>&1; then
+            gh release upload v3.1.8 dist/dune_plugin_alice_dune_bridge_3.1.8.zip dist/dune_plugin_alice_dune_bridge_3.1.8.tar.gz dist/alice_dune_bridge_3.1.8_sources.zip dist/SHA256SUMS.txt --clobber
+          else
+            gh release create v3.1.8 dist/dune_plugin_alice_dune_bridge_3.1.8.zip dist/dune_plugin_alice_dune_bridge_3.1.8.tar.gz dist/alice_dune_bridge_3.1.8_sources.zip dist/SHA256SUMS.txt --target "$(git rev-parse HEAD)" --title 'Alice Dune bridge 3.1.8' --notes-file RELEASE_NOTES_3.1.8_RU.md --latest
+          fi

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "upstream": "test client injected into a temporary copy; no network",
+  "checks": [
+    "php53 real CGI HEAD 403 is recorded before playback timeout",
+    "php53 real CGI rewrites valid HLS and records GET bytes",
+    "php53 malformed HLS is distinguished from HTTP failure",
+    "php53 real CGI records cURL timeout and request stage",
+    "php53 native HLS GET delegates HTTPS to player without contacting upstream PHP client",
+    "php53 native HLS HEAD delegates HTTPS to player without contacting upstream PHP client",
+    "php53 diagnostic log preserves codes and excludes signed URLs",
+    "php real CGI HEAD 403 is recorded before playback timeout",
+    "php real CGI rewrites valid HLS and records GET bytes",
+    "php malformed HLS is distinguished from HTTP failure",
+    "php real CGI records cURL timeout and request stage",
+    "php native HLS GET delegates HTTPS to player without contacting upstream PHP client",
+    "php native HLS HEAD delegates HTTPS to player without contacting upstream PHP client",
+    "php diagnostic log preserves codes and excludes signed URLs"
+  ]
+}

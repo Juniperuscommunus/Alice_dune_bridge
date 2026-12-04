@@ -4,6 +4,7 @@ require_once dirname(__FILE__).'/mp4_flac.php';
 require_once dirname(__FILE__).'/mp3_metadata.php';
 require_once dirname(__FILE__).'/external_artwork.php';
 require_once dirname(__FILE__).'/music_stream.php';
+require_once dirname(__FILE__).'/radio_transport.php';
 function dub_audio_download_limit($free) {
     // Clamp as floating point BEFORE casting: large disks overflow PHP 5.3's
     // signed 32-bit integer even though one audio file is capped at 256 MiB.
@@ -36,11 +37,11 @@ class DubAudioJobs {
         if(dub_get($job,'expires',0)<time()) return array('state'=>'failed','code'=>'AUDIO_PREPARE_TIMEOUT');
         $r=dub_read($this->tmp.'/audio-ready-'.$id.'.json');
         if(!$r) return array('state'=>'waiting');
-        if(dub_get($r,'state')!=='ready') return array('state'=>'failed','code'=>'AUDIO_PREPARE_FAILED','phase'=>in_array(dub_get($r,'phase'),array('STORAGE','COVER','DOWNLOAD','REMUX','PUBLISH'),true)?$r['phase']:'UNKNOWN','http'=>(int)dub_get($r,'http',0),'curl'=>(int)dub_get($r,'curl',0));
+        if(dub_get($r,'state')!=='ready') return array('state'=>'failed','code'=>'AUDIO_PREPARE_FAILED','phase'=>in_array(dub_get($r,'phase'),array('STORAGE','COVER','DOWNLOAD','REMUX','PUBLISH','RADIO'),true)?$r['phase']:'UNKNOWN','http'=>(int)dub_get($r,'http',0),'curl'=>(int)dub_get($r,'curl',0));
         if(dub_get($job,'codec')==='m3u8') {
             $tag=dub_cover_tag_path($this->tmp,dub_get($r,'cover_tag',''));
             if($tag==='' || empty($r['artwork_ready'])) return array('state'=>'failed','code'=>'AUDIO_CACHE_MISSING');
-            return array('state'=>'ready','codec'=>'m3u8','source_codec'=>'m3u8','cover_tag'=>$tag,'artwork_ready'=>true,'artwork_file'=>dub_external_image_path($this->tmp,dub_get($r,'artwork_file','')),'artwork_title'=>dub_get($job,'title',''),'artwork_artist'=>dub_get($job,'artist',''));
+            return array_merge(array('state'=>'ready','codec'=>'m3u8','source_codec'=>'m3u8','cover_tag'=>$tag,'artwork_ready'=>true,'artwork_file'=>dub_external_image_path($this->tmp,dub_get($r,'artwork_file','')),'artwork_title'=>dub_get($job,'title',''),'artwork_artist'=>dub_get($job,'artist','')),array_intersect_key($r,array_flip(array('url','radio_source_url','radio_http_fallback'))));
         }
         if(empty($r['artwork_ready'])) return array('state'=>'failed','code'=>'AUDIO_ARTWORK_NOT_READY');
         if(!empty($job['music_stream'])) {
@@ -65,7 +66,7 @@ class DubAudioJobs {
     }
 }
 
-function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
+function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null,$radioFetcher=null) {
     if(!preg_match('/^[a-f0-9]{32}$/D',(string)$id)) return false;
     $jobPath=$tmp.'/audio-job-'.$id.'.json'; $resultPath=$tmp.'/audio-ready-'.$id.'.json';
     $lock=@fopen($tmp.'/audio-lock-'.$id,'c');
@@ -95,10 +96,11 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
         if(!$pictureInfo || $cancelled()) throw new Exception('audio_cancelled');
         $artworkFile=dub_external_image_save($tmp,$id,$picture);
         if($source==='m3u8') {
+            $phase='RADIO';$transport=DubRadioTransport::prepare($job['url'],$tmp,$root.'/certs/cacert.pem',$radioFetcher);
             $output=$tmp.'/cover-'.$id.'.id3';
             dub_write($output,dub_audio_id3(dub_get($job,'title','Радио'),dub_get($job,'artist',''))); $createdOutput=true;
             if($cancelled()) throw new Exception('audio_cancelled');
-            dub_write($resultPath,array('state'=>'ready','cover_tag'=>$output,'artwork_ready'=>true,'artwork_file'=>$artworkFile,'cover_bytes'=>$pictureInfo['bytes'],'cover_width'=>$pictureInfo['width'],'cover_height'=>$pictureInfo['height'],'updated'=>time()));
+            dub_write($resultPath,array_merge(array('state'=>'ready','cover_tag'=>$output,'artwork_ready'=>true,'artwork_file'=>$artworkFile,'cover_bytes'=>$pictureInfo['bytes'],'cover_width'=>$pictureInfo['width'],'cover_height'=>$pictureInfo['height'],'updated'=>time()),$transport));
             flock($lock,LOCK_UN); fclose($lock); @unlink($tmp.'/audio-lock-'.$id); return true;
         }
         if(!empty($job['music_stream'])) {
@@ -152,6 +154,7 @@ function dub_prepare_flac_job($tmp,$root,$id,$control,$coverFetcher=null) {
         dub_debug('audio_prepared',array('format'=>$source,'bytes'=>$bytes,'sample_rate'=>$sampleRate));
         $success=true;
     } catch(Exception $e) {
+        if($e instanceof DubHttpException){$status=$e->status;$curlCode=$e->curlCode;}
         DubDebug::exception('audio_prepare_error',$e,array('phase'=>$phase,'http_status'=>$status,'curl_code'=>$curlCode));
         if(is_file($jobPath) && !$cancelled()) dub_write($resultPath,array('state'=>'failed','phase'=>$phase,'http'=>$status,'curl'=>$curlCode,'updated'=>time()));
     }

@@ -132,9 +132,14 @@ function dub_music_serve($lease,$tmp,$rootKey,$method,$range,$trace) {
     if($method==='HEAD')return;
     $path=$tmp.'/lease-'.$rootKey.'.json';$cancel=function()use($path){clearstatcache();$s=dub_read($path);return connection_aborted() || !$s || !empty($s['ended']) || dub_get($s,'expires',0)<time();};
     $source=new DubMusicSource($lease['url'],dirname(__FILE__).'/../certs/cacert.pem',$cancel);$source->length=$p['source_length'];
-    $sent=0;$status=$r[2]?206:200;
+    dub_music_transfer($p,$source,$r,$trace,$cancel);
+}
+function dub_music_transfer($p,$source,$r,$trace,$cancel=null) {
+    $sent=0;$status=$r[2]?206:200;$started=microtime(true);$reason='complete';$count=0;
     try {
         $count=dub_music_emit($p,$source,$r[0],$r[1],function($b)use(&$sent,$trace,$status){if(!$sent)$trace('data',$status,strlen($b),true);echo $b;@flush();$sent+=strlen($b);},$cancel);
         dub_debug('music_stream_complete',array('bytes'=>$count,'format'=>$p['codec'],'complete'=>$count===$r[1]-$r[0]+1));
-    }catch(Exception $e){$trace('network',0,$sent);dub_debug('music_stream_error',array('code'=>$e->getMessage()));}
+    }catch(Exception $e){$reason=$e->getMessage();$trace('network',0,$sent,false,0,'music_range');dub_debug('music_stream_error',array('code'=>$reason));}
+    if($sent!==$r[1]-$r[0]+1 && $reason==='complete')$reason='cancelled_or_incomplete';
+    dub_debug('music_transfer',array('http_status'=>$status,'format'=>$p['codec'],'expected_bytes'=>$r[1]-$r[0]+1,'sent_bytes'=>$sent,'complete'=>$sent===$r[1]-$r[0]+1,'aborted'=>(bool)connection_aborted(),'cancelled'=>(bool)$source->cancelled(),'elapsed_ms'=>round((microtime(true)-$started)*1000),'code'=>$reason));
 }

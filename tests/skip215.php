@@ -1,5 +1,5 @@
 <?php
-require dirname(__FILE__).'/persistent_hifi.php';$beforeChecks=$checks;
+require dirname(__FILE__).'/fixtures318.php';$beforeChecks=$checks;
 class PausedNext215 extends NativeAdapter {
     public $held=null,$resumes=array();
     function request($method,$url) {
@@ -18,7 +18,7 @@ class PausedNext215 extends NativeAdapter {
 $tmp=$dir.'/skip-tmp';$data=$dir.'/skip-data';dub_dir($tmp);dub_dir($data);
 $d=new DubDune($tmp,$base.'/plugin');$h=new PausedNext215();$h->d=$d;$d->http=$h;$d->configureHifi($probe);$d->audioJobs=new PreparedJobs($tmp,$base.'/plugin');
 $m=new MusicAdapter();$m->codec='mp3';$b=new DubBridge($d,$m,function($v){},$data,$tmp,'midi');
-$b->update(state('9000'));$b->connect();$d->audioJobs->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']='1';step($b);
+$b->update(state('9000'));connect319($b);$d->audioJobs->ready($b->loadingJob);step($b);step($b);$h->s['playback_position']=(string)(($b->handoffTarget===null?0:$b->handoffTarget)+1);step($b);
 check(!$b->pending && $b->stage==='playing','fixture starts confirmed first song');
 $oldUrl=$h->s['playback_url'];
 // Observed Station sequence: pause/empty ID, then replacement starts playing.
@@ -33,7 +33,7 @@ check($h->nexts===1 && $h->s['playback_url']===$oldUrl && !$h->resumes,'native n
 step($b);check(!$h->resumes,'pending tick still cannot resume previous URL');
 $h->s=$h->held;$newUrl=$h->s['playback_url'];$h->held=null;step($b);
 check(count($h->resumes)===1 && $h->resumes[0]===$newUrl && $newUrl!==$oldUrl,'only identified paused replacement receives resume');
-step($b);$h->s['playback_position']='1';step($b);
+step($b);$h->s['playback_position']=(string)(($b->handoffTarget===null?0:$b->handoffTarget)+1);step($b);
 check(!$b->pending && $b->enabled && $h->launches===1,'replacement starts in the original Hi-Fi session');
 $b->update(state('9001',false));check($h->s['playback_state']==='paused','ordinary pause still controls current file');
 $b->update(state('9001'));check($h->s['playback_state']==='playing' && end($h->resumes)===$newUrl,'ordinary continue still resumes current file');

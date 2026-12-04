@@ -1,6 +1,7 @@
 <?php
 /* Opt-in USB diagnostics. PHP 5.3; never capture auth files, HTTP bodies or raw URLs. */
 function dub_debug($event,$fields=array()) { return DubDebug::write($event,$fields); }
+require_once dirname(__FILE__).'/network_journal.php';
 class DubDebug {
     public static $data='',$tmp='',$lastSnapshot='',$lastSnapshotAt=0;
     const VERSION=DUB_VERSION;
@@ -47,6 +48,7 @@ class DubDebug {
             $mount=self::decodeMount($v[1]);$rows[$mount]=array(self::decodeMount($v[0]),$v[2],$v[3]);
             if(self::localRoot($mount,$prefix))$candidates[$mount]=2;
         }
+        $network=DubNetworkJournal::labelledMounts(DubNetworkJournal::mounts());foreach($network as $v)$candidates[$v['root']]=5;
         self::$scan['candidates']=count($candidates);$out=array();
         foreach($candidates as $alias=>$priority) {
             $path=self::canonical($alias);if(!$path || !is_dir($path))continue;
@@ -56,30 +58,93 @@ class DubDebug {
             foreach($rows as $mount=>$row) if(($path===$mount || strpos($path,$mount.'/')===0 || $alias===$mount) && strlen($mount)>$best) {
                 $source=$row[0];$type=$row[1];$opts=$row[2];$best=strlen($mount);
             }
-            if(preg_match('/(^|,)ro(,|$)/',$opts) || in_array($type,array('nfs','nfs4','cifs','smbfs','tmpfs'),true))continue;
+            if(preg_match('/(^|,)ro(,|$)/',$opts) || $type==='tmpfs')continue;
             $sys=false;
             if(strpos($source,'/dev/')===0 && basename($source)!=='')$sys=realpath('/sys/class/block/'.basename($source));
             if(preg_match('/public:([0-9]+),([0-9]+)/',$source,$match))$sys=realpath('/sys/dev/block/'.$match[1].':'.$match[2]);
             // Virtual block/FUSE aliases are not evidence of a non-USB disk.
             if($sys && strpos($sys,'/usb')!==false)$priority=0;
-            elseif($sys && strpos($sys,'/devices/virtual/')===false)continue;
+            // Mounted local SATA/NVMe disks are valid journal destinations too.
             $stat=@stat($path);if(!$stat)continue;
             if(isset($out[$path]) && $out[$path]['priority']<$priority)continue;
             $out[$path]=array('root'=>$path,'dev'=>(string)$stat['dev'],'ino'=>(string)$stat['ino'],'priority'=>$priority);
         }
+        foreach($network as $v){$p=self::canonical($v['root']);if($p && isset($out[$p]))$out[$p]=array_merge($out[$p],$v,array('root'=>$p));}
         $list=array_values($out);usort($list,array('DubDebug','compareVolumes'));self::$scan['volumes']=count($list);return $list;
     }
     static function compareVolumes($a,$b) { return $a['priority']===$b['priority']?strcmp($a['root'],$b['root']):($a['priority']<$b['priority']?-1:1); }
     static function rootAvailable($s) {
         $root=dub_get($s,'root',''); if($root==='' || !is_dir($root) || self::canonical($root)!==$root) return false;
         clearstatcache(); $st=@stat($root);
-        return $st && (string)$st['dev']===(string)dub_get($s,'dev') && (string)$st['ino']===(string)dub_get($s,'ino');
+        if(!$st || (string)$st['dev']!==(string)dub_get($s,'dev') || (string)$st['ino']!==(string)dub_get($s,'ino'))return false;
+        if(isset($s['folder'])){$f=self::canonical($s['folder']);if(!$f || !is_dir($f) || !self::inside($f,$root) || is_link($s['folder']))return false;}
+        return true;
     }
+    static function folder($s) {return dub_get($s,'folder',rtrim(dub_get($s,'root',''),'/\\').'/Alice');}
+    static function inside($folder,$root) {
+        $f=str_replace('\\','/',rtrim($folder,'/\\'));$r=str_replace('\\','/',rtrim($root,'/\\'));
+        return $f===$r || strpos($f,$r.'/')===0;
+    }
+    static function selection() {
+        self::settings();$c=dub_read(self::$data.'/config.json');return dub_get($c,'debug_location',array());
+    }
+    static function path() {
+        $s=self::settings();if(empty($s['enabled']))$s=self::selection();
+        return !empty($s['root'])?self::folder($s).'/'.self::LOG:'';
+    }
+    static function locationCaption() {
+        $s=self::selection();if(!$s)return 'Автоматически: папка Alice на накопителе';
+        $available=false;$folder=self::canonical(self::folder($s));
+        $caption=self::folder($s);$found=false;
+        foreach(self::volumes() as $v)if((!empty($s['network']) && dub_get($v,'mount_id')===dub_get($s,'mount_id')) || (empty($s['network']) && $v['root']===dub_get($s,'root'))){
+            $found=true;
+            if(!empty($s['network'])){
+                $caption=dub_get($v,'caption',basename($v['root']));$rel=dub_get($s,'relative_folder','');
+                if($rel!=='')$caption.=' / '.$rel;
+                $folder=self::canonical($v['root'].($rel!==''?'/'.$rel:''));
+            }
+            $available=$folder && is_dir($folder) && self::inside($folder,$v['root']);break;
+        }
+        if(!empty($s['network']) && !$found && !empty($s['caption']))$caption=$s['caption'].(dub_get($s,'relative_folder','')!==''?' / '.$s['relative_folder']:'');
+        return $caption.($available?'':' — недоступна');
+    }
+    static function selectFolder($root,$folder) {
+        self::settings();$root=self::canonical($root);$folder=self::canonical($folder);
+        if(!$root || !$folder || !is_dir($folder) || !self::inside($folder,$root) || is_link($folder))throw new Exception('LOG_FOLDER_INVALID');
+        $volume=null;foreach(self::volumes() as $v)if($v['root']===$root){$volume=$v;break;}
+        if(!$volume)throw new Exception('LOG_FOLDER_UNAVAILABLE');
+        $probe=$folder.'/.alice-log-write-'.getmypid().'-'.dub_random(4);$f=@fopen($probe,'xb');
+        if(!$f)throw new Exception('LOG_FOLDER_NOT_WRITABLE');$ok=@fwrite($f,'test')===4 && @fflush($f);fclose($f);@unlink($probe);
+        if(!$ok || is_link($folder.'/'.self::LOG) || is_dir($folder.'/'.self::LOG))throw new Exception('LOG_FOLDER_NOT_WRITABLE');
+        $volume['folder']=$folder;if(!empty($volume['network']))$volume['relative_folder']=ltrim(substr(str_replace('\\','/',$folder),strlen(str_replace('\\','/',$root))),'/');$old=self::settings();$config=dub_read(self::$data.'/config.json');$before=dub_get($config,'debug_location');
+        dub_config_patch(self::$data,array('debug_location'=>$volume));
+        if(!empty($old['enabled']) && !self::enable()) {
+            dub_config_patch(self::$data,array('debug_location'=>$before));dub_write(self::$data.'/debug.json',$old,true);
+            throw new Exception('LOG_FOLDER_NOT_WRITABLE');
+        }
+        return $volume;
+    }
+
     static function enable($properties=array()) {
-        self::$lastError=''; self::settings(); $volumes=self::volumes();
+        self::$lastError=''; self::settings(); $selected=self::selection();
+        if(!empty($selected['network'])){
+            $path=DubNetworkJournal::destination($selected);if(!$path){self::$lastError='LOG_FOLDER_UNAVAILABLE';return false;}
+            $f=@fopen($path,'ab');if(!$f){self::$lastError='USB_OPEN';return false;}fclose($f);
+            $old=self::settings();$session=!empty($old['network']) && dub_get($old,'mount_id')===dub_get($selected,'mount_id') && dub_get($old,'relative_folder')===dub_get($selected,'relative_folder')?dub_get($old,'session',uniqid('debug-',true)):uniqid('debug-',true);
+            $s=array_merge($selected,array('enabled'=>true,'session'=>$session));dub_write(self::$data.'/debug.json',$s,true);
+            self::write('debug_enabled',array('version'=>self::VERSION,'mode'=>'network_buffered'));DubNetworkJournal::kick();return true;
+        }
+        $volumes=self::volumes();
+        if($selected){
+            $current=null;foreach($volumes as $v)if($v['root']===dub_get($selected,'root')){$current=$v;break;}
+            $folder=self::canonical(self::folder($selected));
+            if(!$current || !$folder || !is_dir($folder) || !self::inside($folder,$current['root'])){self::$lastError='LOG_FOLDER_UNAVAILABLE';return false;}
+            $current['folder']=$folder;$volumes=array($current);
+        }
         if(!$volumes)self::$lastError='USB_NOT_FOUND';
         foreach($volumes as $volume) {
-            $folder=$volume['root'].'/Alice';$file=$folder.'/'.self::LOG;
+            $folder=self::folder($volume);$file=$folder.'/'.self::LOG;
+            if(!empty($volume['network'])){$volume['folder']=$folder;$volume['relative_folder']=ltrim(substr($folder,strlen($volume['root'])),'/');}
             if(is_link($folder) || is_link($file)) { self::$lastError='USB_LINK';continue; }
             if(!is_dir($folder) && !@mkdir($folder,0700)) { self::$lastError='USB_FOLDER';continue; }
             $existed=is_file($file);$f=@fopen($file,'ab'); if(!$f) { self::$lastError='USB_OPEN';continue; } fclose($f);
@@ -110,9 +175,15 @@ class DubDebug {
         self::write('debug_disabled');
         // Serialize with appenders, then make every process re-read the disabled flag.
         $lock=@fopen(self::$data.'/debug.lock','c'); if(!$lock || !@flock($lock,LOCK_EX)) { if($lock) fclose($lock); return false; }
-        try { dub_write(self::$data.'/debug.json',array('enabled'=>false),true); }
+        $old=self::settings();$off=!empty($old['network'])?array_merge($old,array('enabled'=>false)):array('enabled'=>false);
+        try { dub_write(self::$data.'/debug.json',$off,true); }
         catch(Exception $e) { flock($lock,LOCK_UN);fclose($lock);return false; }
-        flock($lock,LOCK_UN);fclose($lock); dub_sync(); return true;
+        flock($lock,LOCK_UN);fclose($lock); dub_sync(); if(!empty($old['network']))DubNetworkJournal::kick();return true;
+    }
+    static function resumeSelected() {
+        // Rebind the chosen mount at worker startup: device numbers may change
+        // across reboot. During a live session rootAvailable remains strict.
+        $s=self::settings();if(!empty($s['enabled']) && !empty($s['network'])){DubNetworkJournal::kick();return true;}if(!empty($s['enabled']))return self::enable();return true;
     }
     static function safe($v,$key='',$depth=0) {
         if($depth>5) return '[depth]';
@@ -123,7 +194,7 @@ class DubDebug {
         $s=(string)$v;
         if($key==='range') return ($s==='' || $s==='none')?'none':(preg_match('/^bytes=[0-9]{0,10}-[0-9]{0,10}$/D',$s)?$s:'invalid');
         if(strpos($s,'://')!==false || preg_match('/(?:^|_)(?:url|uri|path)$/i',$key)) return '[location sha256='.substr(hash('sha256',$s),0,16).']';
-        $keys=array('version','php','sapi','os','curl','ssl','command','code','format','codec','audio_track.0.codec','error_kind','phase','state','decoder','stage','failure','error','product','firmware','product_id','firmware_version','protocol_version','protocol','mode','class','file','sha256','host','player_state','playback_state','command_status','handoff_result','phase','socket_state','backend','stream_state','dns_state','handoff_result','local_code','scenario_code','login_state','method','ro.product.model','ro.product.device','ro.build.version.release','ro.build.version.sdk','engine','action','source');
+        $keys=array('version','php','sapi','os','curl','ssl','command','code','format','codec','audio_track.0.codec','error_kind','phase','state','decoder','stage','failure','error','product','firmware','product_id','firmware_version','protocol_version','protocol','mode','class','file','sha256','host','player_state','playback_state','command_status','handoff_result','phase','socket_state','backend','stream_state','dns_state','handoff_result','local_code','scenario_code','login_state','method','ro.product.model','ro.product.device','ro.build.version.release','ro.build.version.sdk','engine','action','source','player_type','buffering');
         $functions=array('json_encode','json_decode','curl_init','curl_exec','openssl_random_pseudo_bytes','hash_hmac','gzcompress','flock','mb_convert_encoding','stream_socket_client','mb_substr','CURLOPT_PROGRESSFUNCTION');
         if(in_array($key,$keys,true) || (is_numeric($key) && in_array($s,$functions,true)) || preg_match('/^-?[0-9]+(?:\.[0-9]+)?$/D',$s)) {
             $s=(string)substr($s,0,160); return preg_match('/^[A-Za-z0-9_.:+ ()\/-]*$/D',$s)?$s:'[omitted]';
@@ -131,11 +202,15 @@ class DubDebug {
         return '[omitted]';
     }
     static function write($event,$fields=array()) {
-        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','music_sync_requested','music_sync_settled','music_transition','music_wait_native_eof','startup_position_wait');
+        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','stream_error','audio_request','audio_stream','music_stream_error','radio_source','music_sync_requested','music_sync_settled','music_transition','music_wait_native_eof','startup_position_wait','station_state','music_transfer');
         if(!in_array($event,$allowed,true))return false;
-        $s=self::settings();if(empty($s['enabled']) || !self::rootAvailable($s))return false;
-        $folder=$s['root'].'/Alice';$path=$folder.'/'.self::LOG;
-        if(!is_dir($folder) || is_link($folder) || is_link($path))return false;
+        $s=self::settings();if(empty($s['enabled']))return false;
+        if(!empty($s['network'])){$path=DubNetworkJournal::spool($s);}
+        else{
+            if(!self::rootAvailable($s))return false;
+            $folder=self::folder($s);$path=$folder.'/'.self::LOG;
+            if(!is_dir($folder) || is_link($folder) || is_link($path))return false;
+        }
         $safe=self::safe($fields);$encoded=json_encode($safe);if($encoded===false)return false;
         $lock=@fopen(self::$data.'/debug.lock','c');if(!$lock)return false;
         if(!@flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return false;}
@@ -148,14 +223,14 @@ class DubDebug {
         $interval=in_array($event,array('status','dune_probe'),true)?60:30;
         if($signature===dub_get($last,'hash') && $now-(float)dub_get($last,'at',0)<$interval){flock($lock,LOCK_UN);fclose($lock);return true;}
         if($now-(float)dub_get($meta,'window',0)>=1){$meta['window']=$now;$meta['count']=0;}
-        if((int)dub_get($meta,'count',0)>=6 && !in_array($event,array('service_fatal','dune_error','audio_prepare_error','hls_error'),true)){flock($lock,LOCK_UN);fclose($lock);return true;}
+        if((int)dub_get($meta,'count',0)>=6 && !in_array($event,array('service_fatal','dune_error','audio_prepare_error','hls_error','stream_error','handoff','radio_source','station_state','native_state','music_transfer'),true)){flock($lock,LOCK_UN);fclose($lock);return true;}
         $meta['count']=(int)dub_get($meta,'count',0)+1;
         $meta['events'][$key]=array('hash'=>$signature,'at'=>$now);
         if(count($meta['events'])>80)$meta['events']=array_slice($meta['events'],-60,null,true);
         $record=array('time'=>gmdate('c'),'version'=>self::VERSION,'event'=>$event,'fields'=>$safe);
         $line=json_encode($record);$ok=is_string($line) && self::appendFile($path,$line."\n");
         try{dub_write($metaPath,$meta);}catch(Exception $e){}
-        flock($lock,LOCK_UN);fclose($lock);return $ok;
+        flock($lock,LOCK_UN);fclose($lock);if(!empty($s['network']))DubNetworkJournal::kick();return $ok;
     }
     static function shutdown() {
         $e=error_get_last();if(!$e || !in_array($e['type'],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR),true))return;
@@ -184,7 +259,7 @@ class DubDebug {
     }
     static function errorMessage() {
         $code=self::$lastError!==''?self::$lastError:'USB_WRITE';
-        $messages=array('USB_NOT_FOUND'=>'Не найден подключённый накопитель. Откройте его в «Источниках» и повторите.',
+        $messages=array('LOG_FOLDER_UNAVAILABLE'=>'Выбранная папка журнала недоступна. Подключите накопитель или выберите другую папку.', 'USB_NOT_FOUND'=>'Не найден подключённый накопитель. Откройте его в «Источниках» и повторите.',
             'USB_FOLDER'=>'Не удалось создать или открыть каталог Alice на накопителе.',
             'USB_LINK'=>'Каталог Alice или файл журнала является символической ссылкой.',
             'USB_OPEN'=>'Не удалось открыть файл Alice/yandex_dune_bridge.log для записи.',

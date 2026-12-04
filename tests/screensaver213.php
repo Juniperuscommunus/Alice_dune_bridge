@@ -1,5 +1,5 @@
 <?php
-require dirname(__FILE__).'/persistent_hifi.php';require_once $base.'/plugin/lib/scenarios.php';$beforeChecks=$checks;
+require dirname(__FILE__).'/fixtures318.php';require_once $base.'/plugin/lib/scenarios.php';$beforeChecks=$checks;
 class SaverAdapter213 extends NativeAdapter {
     public $wakeCount=0;
     function request($method,$url) {
@@ -17,9 +17,10 @@ $emptySaver=array('protocol_version'=>'6','player_state'=>'osd_screen','android_
 $code=dub_apply_bridge_command(array('action'=>'connect','source'=>'live'),$b,true,true);
 check($code==='SCENARIO_CONNECT_APPLIED' && $b->enabled && $b->stage==='waiting' && $h->wakeCount===0,'live voice connection enables waiting bridge without touching GUI');
 check(!$h->launches && !$vol,'wake does not launch a selected GUI item or mute Station without music');
+$b->update(state('4000-first'));check($b->stage==='waiting_next','music from screensaver first requests Station NEXT');
 $b->update(state('4001'));$h->s=$emptySaver;$d->audioJobs->ready($b->loadingJob);step($b);
 check($b->enabled && $b->pending && $h->launches===1 && $h->wakeCount===1,'saver appearing during initial preparation is cleared once before native launch');
-step($b);$h->s['playback_position']='1';step($b);check($b->muted && !$b->pending,'playback from saver is confirmed before muting Station');
+step($b);$h->s['playback_position']=(string)(($b->handoffTarget===null?0:$b->handoffTarget)+1);step($b);check($b->muted && !$b->pending,'playback from saver is confirmed before muting Station');
 $wake=$h->wakeCount;$b->connect();check($h->wakeCount===$wake,'duplicate connect cannot reset a playing session');
 $b->update(state('4002'));$d->audioJobs->ready($b->loadingJob);step($b);check($h->launches===1 && $h->wakeCount===$wake,'track change keeps native playlist without waking GUI again');$b->disconnect();
 foreach(array(

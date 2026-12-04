@@ -59,7 +59,8 @@ class DubPluginFw extends DunePluginFw {
         return array(dub_button('account','Открыть','Аккаунт и Станция'),
             dub_combo('autostart','Автозапуск',!empty($c['autostart'])?'yes':'no',array('yes'=>'Включён','no'=>'Выключен')),
             dub_button('information','Открыть','Информация'),dub_vgap(72),
-            dub_button('debug_toggle',DubDebug::enabled()?'Выключить':'Включить','Режим отладки'));
+            dub_button('debug_toggle',DubDebug::enabled()?'Выключить':'Включить','Режим отладки'),
+            dub_button('debug_folder',DubDebug::locationCaption(),'Папка журнала'));
     }
     function accountDefs() {
         clearstatcache();
@@ -169,6 +170,8 @@ class DubPluginFw extends DunePluginFw {
     }
     function stageText($s) {
         $stage=dub_get($s,'stage','idle');
+        if($stage==='waiting_next')return 'Жду следующую песню от Станции (до 12 секунд).';
+        if($stage==='radio_source_waiting')return 'Жду данные радиостанции от Станции (до 8 секунд).';
         $map=array('idle'=>'Мост выключен. Музыка остаётся на Станции.','waiting'=>'Мост включён. Ожидаем музыку на Станции.',
             'switching'=>'Подождите до 12 секунд: переключаем музыку и радио. Мост остаётся включён.',
             'stopping'=>'Подождите до 8 секунд: завершаем предыдущий поток перед сменой формата.','resolving'=>'Подождите: получаем аудиопоток Яндекса (до 20 секунд).',
@@ -179,6 +182,8 @@ class DubPluginFw extends DunePluginFw {
         return $text;
     }
     function failureText($code,$diagnostic=true) {
+        if($code==='STATION_NEXT_TIMEOUT')return 'Станция не подтвердила смену песни. Отключите и подключите мост повторно.';
+        if($code==='RADIO_SOURCE_TIMEOUT')return 'Станция не передала доступную ссылку на радиопоток. Повторите выбор станции.';
         $m=array('DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
             'DUNE_LAUNCH_NOT_RECEIVED'=>'Dune не вызвала внутренний обработчик запуска',
             'DUNE_LAUNCH_REJECTED'=>'IP Control отклонил запуск','STREAM_NOT_REQUESTED'=>'Нет отметки о запросе текущего аудиопотока',
@@ -369,16 +374,62 @@ class DubPluginFw extends DunePluginFw {
         return $defs;
     }
     function ynisonDialog() { return dub_action('show_dialog',array('title'=>'Очередь Миди — Ynison','defs'=>$this->ynisonDefs(true),'close_by_return'=>false,'preferred_width'=>1100)); }
+    function debugFolderDefs($folder='',$root='') {
+        $volumes=DubDebug::volumes();$items=array();$defs=array();
+        if($folder!=='' && $root!=='') {
+            $folder=DubDebug::canonical($folder);$root=DubDebug::canonical($root);
+            if(!$folder || !$root || !DubDebug::inside($folder,$root)){$folder='';$root='';}
+        }
+        if($folder==='') {
+            $defs[]=dub_label('Выберите накопитель для журнала.');
+            if(!$volumes)$defs[]=dub_label('Доступные накопители не найдены.');
+            $defs[]=dub_label('Сетевые папки SMB/NFS: сначала откройте нужную папку во вкладке «Файлы» Дуни, затем обновите этот список.');
+            $defs[]=dub_button('debug_folder_refresh','Обновить список');
+            foreach($volumes as $v)$items[]=array('root'=>$v['root'],'folder'=>$v['root'],'caption'=>dub_get($v,'caption',basename($v['root'])));
+        } else {
+            $display=$folder;foreach($volumes as $v)if($v['root']===$root && !empty($v['network'])){$rel=ltrim(substr($folder,strlen($root)),'/');$display=dub_get($v,'caption',basename($root)).($rel!==''?' / '.$rel:'');break;}
+            $defs[]=dub_label($display);
+            $defs[]=dub_button('debug_folder_choose','Сохранять журнал здесь');
+            $items[]=array('root'=>'','folder'=>'','caption'=>'Все накопители');
+            if($folder!==$root)$items[]=array('root'=>$root,'folder'=>dirname($folder),'caption'=>'На уровень выше');
+            $names=@scandir($folder);if(is_array($names))foreach($names as $n) {
+                if($n==='.' || $n==='..' || substr($n,0,1)==='.')continue;
+                $p=DubDebug::canonical($folder.'/'.$n);
+                if($p && is_dir($p) && DubDebug::inside($p,$root) && !is_link($folder.'/'.$n))$items[]=array('root'=>$root,'folder'=>$p,'caption'=>$n);
+                if(count($items)>=100){$defs[]=dub_label('Показаны первые 100 папок.');break;}
+            }
+        }
+        foreach($items as $i=>$item) {
+            $button=dub_button('debug_folder_open',$item['caption']);$button['specific_def']['push_action']=dub_input('debug_folder_open',array('folder_index'=>$i));$defs[]=$button;
+        }
+        dub_write($this->tmp.'/debug-folder-ui.json',array('root'=>$root,'folder'=>$folder,'items'=>$items));
+        return $defs;
+    }
+
     function handle($in) {
         $id=dub_get($in,'control_id','');
         DubDebug::init($this->data,$this->tmp);
+        if($id==='debug_folder_refresh')return $this->dialog('Папка журнала',$this->debugFolderDefs(),'debug_folder');
+        if($id==='debug_folder')return $this->dialog('Папка журнала',$this->debugFolderDefs(),'debug_folder');
+        if($id==='debug_folder_open') {
+            $state=dub_read($this->tmp.'/debug-folder-ui.json');$items=dub_get($state,'items',array());$i=dub_get($in,'folder_index',-1);
+            if(!is_numeric($i) || !isset($items[(int)$i]))return null;$item=$items[(int)$i];
+            $defs=$this->debugFolderDefs($item['folder'],$item['root']);$defs[]=dub_button('dialog_ok','ОК');
+            return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        }
+        if($id==='debug_folder_choose') {
+            $state=dub_read($this->tmp.'/debug-folder-ui.json');
+            try{DubDebug::selectFolder(dub_get($state,'root',''),dub_get($state,'folder',''));$message='Папка сохранена. Файл журнала: '.DubDebug::path();}
+            catch(Exception $e){$message='Папка недоступна или запись невозможна. Выберите другую папку.';}
+            return $this->dialog('Папка журнала',array(dub_label($message)),'debug_folder');
+        }
         if($id==='debug_toggle') {
             if(DubDebug::enabled()) {
-                $ok=DubDebug::disable();
-                $message=$ok?'Отправьте разработчику плагина файл Alice/yandex_dune_bridge.log, который находится в каталоге Alice USB-накопителя.':'Не удалось выключить отладку. Проверьте доступность хранилища настроек и повторите.';
+                $logPath=DubDebug::path();$ok=DubDebug::disable();
+                $message=$ok?'Файл журнала: '.$logPath:'Не удалось выключить отладку. Проверьте доступность хранилища настроек и повторите.';
             } else {
                 $ok=DubDebug::enable(class_exists('DuneSystem')?DuneSystem::$properties:array());
-                $message=$ok?'Журнал отладки будет сохранён в корневой каталог накопителя, подключённого к USB-порту, в папку Alice. Файл: Alice/yandex_dune_bridge.log.':DubDebug::errorMessage();
+                $message=$ok?'Файл журнала: '.DubDebug::path():DubDebug::errorMessage();
             }
             $info=$this->dialog('Режим отладки',array(dub_label($message)),'debug');
             return dub_action('reset_controls',array('defs'=>$this->rootDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>3,'post_action'=>$info));

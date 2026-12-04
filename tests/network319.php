@@ -1,0 +1,51 @@
+<?php
+error_reporting(E_ALL & ~E_DEPRECATED);date_default_timezone_set('UTC');
+$base=dirname(dirname(__FILE__));require $base.'/plugin/lib/common.php';
+$dir=str_replace('\\','/',$argv[1]);dub_dir($dir.'/data');dub_dir($dir.'/tmp');dub_dir($dir.'/nas/logs');DubDebug::init($dir.'/data',$dir.'/tmp');
+$checks=0;function check($ok,$why){global $checks;if(!$ok)throw new Exception('FAIL '.$why);$checks++;}
+$rows=DubNetworkJournal::mounts('//nas/Music '.$dir.'/nas cifs rw,vers=3.0 0 0' . "\n" . 'nas:/export '.$dir.'/nfs nfs4 rw 0 0' . "\n" . '//nas/RO /readonly cifs ro 0 0');
+check(count($rows)===2 && $rows[0]['network'] && $rows[1]['mount_type']==='nfs4','mounted SMB/NFS are discovered, read-only share excluded');
+$saved="id.0=NF001\nname.0=Dune files\nserver.0=synology\ndirectory.0=dune_files\nuser.0=private-user\npassword.0=private-password\n"
+    ."name.1=Сериалы\nserver.1=synology\ndirectory.1=serials\nname.2=Фильмы\nserver.2=synology\ndirectory.2=video\n"
+    ."name.3=Other NAS\nserver.3=other-nas\ndirectory.3=video\nname.4=Archive\nserver.4=nas\ndirectory.4=/export/Archive\n";
+$folders=DubNetworkJournal::savedFolders($saved);
+check(count($folders)===5 && strpos(json_encode($folders),'private-')===false,'native properties are parsed without credentials');
+$real=DubNetworkJournal::mounts("//192.168.1.114/dune_files /tmp/mnt/smb/0 cifs rw 0 0\n//192.168.1.114/serials /tmp/mnt/smb/1 cifs rw 0 0\n//192.168.1.114/video /tmp/mnt/smb/2 cifs rw 0 0\n//192.168.1.115/video /tmp/mnt/smb/3 cifs rw 0 0\nnas:/export/Archive /tmp/mnt/nfs/0 nfs rw 0 0");
+$calls=0;$resolve=function($host)use(&$calls){$calls++;return $host==='synology'?array('192.168.1.114'):array();};
+$named=DubNetworkJournal::labelledMounts($real,$folders,$resolve);
+check($named[0]['caption']==='Dune files' && $named[1]['caption']==='Сериалы' && $named[2]['caption']==='Фильмы','Files captions survive numeric mountpoints and hostname-to-IP mounts');
+check($named[3]['caption']==='192.168.1.115 / video','same share on a different NAS never acquires the wrong name');
+check($named[4]['caption']==='Archive','saved NFS folders keep their names');
+check($named[2]['mount_id']===$real[2]['mount_id'],'display names do not change journal destination identity');
+$renamed=$folders;$renamed[0]['name']='Новый архив';$fresh=DubNetworkJournal::labelledMounts($real,$renamed,$resolve);
+check($fresh[0]['caption']==='Новый архив','renamed Files folders update without reinstalling');
+$space=DubNetworkJournal::mounts('//private-user:private-password@nas/Family\\040Music /tmp/mnt/smb/5 cifs rw 0 0');
+$space=DubNetworkJournal::labelledMounts($space,array(array('name'=>'Family collection','server'=>'NAS','directory'=>'family music')),$resolve);
+check($space[0]['caption']==='Family collection' && strpos(json_encode($space),'private-')===false,'SMB spaces and case match without exposing mount credentials');
+$fallback=DubNetworkJournal::labelledMounts(DubNetworkJournal::mounts('//user:secret@nas/Music /tmp/mnt/smb/9 cifs rw 0 0'),array(),$resolve);
+check($fallback[0]['caption']==='nas / music' && strpos(json_encode($fallback),'secret')===false,'unregistered mounts have a useful credential-free fallback');
+$registry=DubNetworkJournal::mountRegistry('<network_mounts><max_mount_id value="3"/><mount id="1" path="/tmp/mnt/smb/0" type="smb" server="synology" dir="dune_files" server_ipaddr="192.168.1.114" user_name="private-user" password="private-password"/><mount id="2" path="/tmp/mnt/smb/1" server="synology" dir="serials" server_ipaddr="192.168.1.114"/><mount id="3" path="/tmp/mnt/smb/2" server="synology" dir="video" server_ipaddr="192.168.1.114"/></network_mounts>');
+$noDns=function($host){return array();};$nativeNames=DubNetworkJournal::labelledMounts($real,$folders,$noDns,$registry);
+check($nativeNames[0]['caption']==='Dune files' && $nativeNames[1]['caption']==='Сериалы' && $nativeNames[2]['caption']==='Фильмы','native NetBIOS registry supplies Files captions when PHP DNS cannot resolve the NAS');
+check(strpos(json_encode($registry),'private-')===false,'native registry ignores credentials');
+$stale=$registry;$stale['/tmp/mnt/smb/2']['address']='192.168.1.115';$stale=DubNetworkJournal::labelledMounts($real,$folders,$noDns,$stale);
+check($stale[2]['caption']==='192.168.1.114 / video','stale native mount registry cannot mislabel a reused mountpoint');
+check(DubNetworkJournal::mountRegistry('<!DOCTYPE x [<!ENTITY x SYSTEM "file:///private">]><network_mounts/>')===array(),'external XML entities are refused');
+$s=array_merge($rows[0],array('folder'=>$dir.'/nas/logs','relative_folder'=>'logs','enabled'=>true,'session'=>'test-network'));
+dub_write($dir.'/data/debug.json',$s);
+check(dub_debug('handoff',array('phase'=>'next_requested')),'network logging appends only to local spool');
+$spool=DubNetworkJournal::spool($s);check(is_file($spool) && !is_file($dir.'/nas/logs/'.DubDebug::LOG),'control path does not write NAS');
+check(!DubNetworkJournal::drain(array()) && is_file($spool.'.pending'),'unmounted NAS retains pending buffer');
+check(!is_file($dir.'/nas/logs/'.DubDebug::LOG),'unmounted NAS never writes into bare mount directory');
+check(DubNetworkJournal::drain($rows),'writer exports local buffer after mount becomes available');
+check(strpos(file_get_contents($dir.'/nas/logs/'.DubDebug::LOG),'next_requested')!==false,'NAS receives actual journal records');
+$different=$rows;$different[0]['mount_id']='different-share';check(DubNetworkJournal::destination($s,$different)===false,'a different share at same path is refused');
+dub_dir($dir.'/remounted/logs');$remapped=$rows;$remapped[0]['root']=$dir.'/remounted';check(str_replace('\\','/',DubNetworkJournal::destination($s,$remapped))===$dir.'/remounted/logs/'.DubDebug::LOG,'share identity survives changed mountpoint');
+check(DubDebug::resumeSelected(),'network resume avoids synchronous NAS scan');
+file_put_contents($spool,str_repeat("old network buffer\n",20000));
+dub_debug('music_transfer',array('code'=>'complete','sent_bytes'=>1000,'expected_bytes'=>1000,'complete'=>true));
+clearstatcache();check(filesize($spool)<=DubDebug::MAX_BYTES,'network spool stays bounded');
+check(DubDebug::disable(),'network journal can disable while share unavailable');
+check(DubNetworkJournal::drain($rows),'already buffered entries can finish exporting after logging is disabled');
+clearstatcache();$length=filesize($dir.'/nas/logs/'.DubDebug::LOG);check(!dub_debug('handoff',array('phase'=>'disabled')),'disabled network logging accepts no new records');
+echo 'TOTAL '.$checks." network journal checks passed\n";

@@ -1,0 +1,24 @@
+<?php
+require dirname(__FILE__).'/fixtures318.php';require_once $base.'/plugin/lib/stream_status.php';
+list($b,$d,$h,$j,$v)=fixture318('radio');$a='https://radio.invalid/live.m3u8?ticket=a';$fresh='https://radio.invalid/live.m3u8?ticket=fresh';
+$b->update(radio318('fm',$a));$b->connect();
+check($b->stage==='radio_source_waiting' && !$h->launches && dub_get(end($v->sent),'command')==='ping','radio requests a fresh Station state before launch');
+$frame=radio318('fm',$a);$b->update(array('state'=>$frame['state']));
+check($b->stage==='radio_source_waiting' && !$h->launches,'state without appState cannot satisfy fresh source request');
+$b->update(radio318('fm',$fresh));check($b->loadingJob!=='' && $b->radioAwaitId==='','fresh appState starts preparation');
+$fresh='https://radio.invalid/live.m3u8?ticket=newest-before-launch';$b->update(radio318('fm',$fresh));$ack=radio318('fm',$fresh);$b->update(array('state'=>$ack['state']));
+$j->ready($b->loadingJob);tick318($b);tick318($b);$h->s['playback_position']='1';tick318($b);
+check($b->enabled && !$b->pending && !$d->hifi,'ordinary HLS radio confirms');$g=$b->generation;
+$lease=dub_read($d->tmp.'/lease-'.$g.'.json');check($lease['url']===$fresh,'lease uses the fresh source rather than cached initial URL');
+$updated='https://radio.invalid/live.m3u8?ticket=updated';$b->update(radio318('fm',$updated));$lease=dub_read($d->tmp.'/lease-'.$g.'.json');
+check($lease['url']===$updated && $b->generation===$g && $h->launches===1 && !$h->nexts,'same station ID updates the source without relaunch or NEXT');
+dub_stream_status($d->tmp,$g,'HEAD','network',403,0,false,0,'playlist');
+$probeFile=dub_read($d->tmp.'/stream-probe-'.$g.'.json');check($probeFile['http']===403 && $probeFile['method']==='HEAD' && !is_file($d->tmp.'/stream-'.$g.'.json'),'HEAD failures have a readable distinct status record');
+tick318($b);check($b->radioRetries===1 && $b->radioAwaitId==='fm','stream error requests one fresh state before recovery');
+$recovered='https://radio.invalid/live.m3u8?ticket=recovered';$b->update(radio318('fm',$recovered));check($b->loadingJob!=='' && $b->enabled,'fresh state resumes recovery');
+$j->ready($b->loadingJob);tick318($b);tick318($b);$h->s['playback_position']='1';tick318($b);check($b->enabled && !$b->pending && $b->generation!==$g && $h->launches===1,'recovery reuses the ordinary player queue');
+$lease=dub_read($d->tmp.'/lease-'.$b->generation.'.json');check($lease['url']===$recovered,'recovery uses the new upstream URL');
+dub_stream_status($d->tmp,$b->generation,'GET','network',503,0,false,28,'playlist');tick318($b);check($b->radioRetries===1 && $b->radioAwaitId==='','second error cannot create an endless refresh loop');$b->disconnect();
+list($b,$d,$h,$j,$v)=fixture318('timeout');$b->update(radio318('fm-timeout',$a));$b->connect();$b->radioAwaitUntil=microtime(true)-1;tick318($b);
+check(!$b->enabled && $b->failure==='RADIO_SOURCE_TIMEOUT' && !$h->launches,'missing fresh state fails explicitly before playback');
+echo 'TOTAL '.$checks." radio refresh/recovery 3.1.8 checks passed\n";
