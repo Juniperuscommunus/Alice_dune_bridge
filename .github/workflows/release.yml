@@ -19,15 +19,22 @@ jobs:
       - name: Build and verify packages
         run: |
           python3 - <<'PY'
-          import subprocess,json,hashlib,traceback
+          import subprocess,json,hashlib,traceback,zipfile,tarfile
           from pathlib import Path
           p=subprocess.run(['python3','build.py'],capture_output=True,text=True)
           report={'returncode':p.returncode,'stdout':p.stdout,'stderr':p.stderr}
           try:
               assert p.returncode==0
               request=json.loads(Path('RELEASE_3.1.8.json').read_text())
-              report['actual_sha256']={name:hashlib.sha256((Path('dist')/name).read_bytes()).hexdigest() for name in request['expected_sha256']}
-              assert report['actual_sha256']==request['expected_sha256'],report['actual_sha256']
+              expected=request['expected_files_sha256']
+              with zipfile.ZipFile('dist/dune_plugin_alice_dune_bridge_3.1.8.zip') as z:
+                  actual={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}
+              report['differences']={n:{'expected':expected.get(n),'actual':actual.get(n)} for n in set(expected)|set(actual) if expected.get(n)!=actual.get(n)}
+              assert not report['differences'],report['differences']
+              with tarfile.open('dist/dune_plugin_alice_dune_bridge_3.1.8.tar.gz') as t:
+                  actual_tar={m.name:hashlib.sha256(t.extractfile(m).read()).hexdigest() for m in t.getmembers()}
+              assert actual_tar==expected,'Update package content differs from installer'
+
           except Exception:
               report['exception']=traceback.format_exc()
               Path('validation/RELEASE_BUILD_3.1.8.json').write_text(json.dumps(report,indent=2))

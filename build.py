@@ -14,6 +14,8 @@ def build():
         if n.endswith('.md'):files.pop(n)
     for old in ['COLOR_ANALYSIS_RU.md','DEVICE_TEST_PROTOCOL.md','FIX_3.0.7_RU.md','HISTORY_RU.md','README_RU.md','STABLE_2.0.23.json','validation-results.json','VALIDATION_RU.md']:
         files.pop(old,None)
+    files.pop('BUILD_VALIDATION.json',None)
+    files=dict(sorted(files.items()))
     files['BUILD.json']=json.dumps({'version':VERSION,'baseline':'3.0.7','hardware_verified':[],'purpose':'Stable release of test4: startup track handoff, radio transport recovery, network journal selection, bounded diagnostics','sha256':{n:sha(b) for n,b in files.items() if n!='BUILD.json'}},indent=2).encode()+b'\n'
     x=ET.fromstring(files['dune_plugin.xml'])
     assert x.findtext('version')==VERSION and x.findtext('version_index')=='3022'

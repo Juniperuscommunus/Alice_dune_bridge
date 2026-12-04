@@ -6,7 +6,7 @@ SUITE=['startup319.php','radio319.php','journal318.php','transitions319.php','di
 def run():
     ap=argparse.ArgumentParser();ap.add_argument('--runtime',action='append');ap.add_argument('--only',choices=SUITE);a=ap.parse_args()
     target=ROOT/'validation/RESULTS_3.1.8.json'
-    report=json.loads(target.read_text()) if a.only and target.exists() else {'version':'3.1.8','hardware':'not run','scope':'local test build; not published to GitHub','results':[]}
+    report=json.loads(target.read_text()) if a.only and target.exists() else {'version':'3.1.8','hardware':'not run','scope':'offline release validation; hardware tests not run','results':[]}
     for rt in a.runtime or ['php53','php']:
         folder=TOOLS/rt;cmd=[str(folder/'php.exe'),'-n','-d','extension_dir='+str(folder/'ext')]
         for module in ['php_curl.dll','php_openssl.dll','php_mbstring.dll']:

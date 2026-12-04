@@ -1,7 +1,7 @@
 {
   "version": "3.1.8",
   "hardware": "not run",
-  "scope": "local test build; not published to GitHub",
+  "scope": "offline release validation; hardware tests not run",
   "results": [
     {
       "runtime": "php53",
