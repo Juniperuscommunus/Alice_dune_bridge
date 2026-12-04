@@ -7,10 +7,10 @@ class Ui20 extends DubPluginFw { function start($restart=false) {} }
 $ui=new Ui20(); $dir=$argv[1]; dub_dir($dir); $ui->tmp=$dir; $ui->data=$dir; $ui->root=$base.'/plugin';
 $checks=0; function check($v,$why) { global $checks; if(!$v) throw new Exception('FAIL '.$why); $checks++; }
 $root=$ui->rootDefs(); check(count($root)===6 && $root[2]['name']==='information' && $root[4]['name']==='debug_toggle','root has account, autostart, information');
-dub_write($dir.'/status.json',array('service'=>true,'updated'=>time(),'version'=>'3.1.8','account'=>true,'display_login'=>'Тестовый аккаунт','stations'=>array(array('id'=>'test-midi','name'=>'Миди')), 'local_connected'=>true,'scenario_live_ready'=>true,'bridge'=>true,'stage'=>'playing','format'=>'aac-adts','pid'=>12345,'station_track'=>'99999','scenario_checks'=>999));
+dub_write($dir.'/status.json',array('service'=>true,'updated'=>time(),'version'=>DUB_VERSION,'account'=>true,'display_login'=>'Тестовый аккаунт','stations'=>array(array('id'=>'test-midi','name'=>'Миди')), 'local_connected'=>true,'scenario_live_ready'=>true,'bridge'=>true,'stage'=>'playing','format'=>'aac-adts','pid'=>12345,'station_track'=>'99999','scenario_checks'=>999));
 $defs=$ui->accountDefs(); $names=array(); foreach($defs as $d) $names[]=dub_get($d,'name','');
 check(count($defs)===7 && $names===array('','','station_select','details','bridge_connect','bridge_disconnect','logout'),'authenticated window has exactly the seven requested items');
-check(strpos(json_encode($defs),'3.1.8')!==false && strpos(json_encode($defs),'12345')===false,'account displays release, no process diagnostics');
+check(strpos(json_encode($defs),DUB_VERSION)!==false && strpos(json_encode($defs),'12345')===false,'account displays release, no process diagnostics');
 $dialog=$ui->handle(array('control_id'=>'account')); check($dialog['data']['close_by_return']===true && count($dialog['data']['defs'])===7 && !isset($dialog['data']['timer']),'account closes with Return and does not flicker on timer');
 $info=$ui->handle(array('control_id'=>'information')); check($info['data']['close_by_return']===true,'information closes with Return');
 $infoText=''; foreach($info['data']['defs'] as $d) $infoText.=dub_get($d['specific_def'],'caption','');

@@ -2,8 +2,8 @@
 <dune_plugin>
   <name>yandex_dune_bridge</name>
   <caption>Alice Dune bridge</caption>
-  <version>3.1.8</version>
-  <version_index>3022</version_index>
+  <version>3.1.9-test1</version>
+  <version_index>3023</version_index>
   <check_update>
     <schema>2</schema>
     <url>https://raw.githubusercontent.com/Juniperuscommunus/Alice_dune_bridge/main/update_info.xml</url>

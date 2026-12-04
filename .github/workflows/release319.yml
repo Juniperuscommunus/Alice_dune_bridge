@@ -1,0 +1,48 @@
+name: Test and publish 3.1.9-test1
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE_3.1.9-test1.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - run: python3 tests/run319.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-php-${{ matrix.php }}
+          path: validation/RESULTS_3.1.9-test1.json
+  publish:
+    needs: tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - uses: actions/download-artifact@v4
+        with:
+          path: validation/ci319
+      - run: python3 tests/run319.py
+      - run: python3 build319.py
+      - name: Publish test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v3.1.9-test1 dist/dune_plugin_alice_dune_bridge_3.1.9-test1.zip dist/dune_plugin_alice_dune_bridge_3.1.9-test1.tar.gz dist/alice_dune_bridge_3.1.9-test1_sources.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Alice Dune bridge 3.1.9-test1' --notes-file RELEASE_NOTES_3.1.9-test1_RU.md --prerelease

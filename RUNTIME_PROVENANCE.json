@@ -1,7 +1,11 @@
 {
-  "base": "3.1.8-test4",
+  "version": "3.1.9-test1",
+  "baseline": "v3.1.8",
   "runtime_changes": [
-    "version metadata only"
+    "bounded player Stop observer",
+    "bounded music tail wait and catch-up",
+    "confirmed audible track identity",
+    "catch-up diagnostic event"
   ],
-  "user_approved_release": true
+  "hardware": "not run"
 }

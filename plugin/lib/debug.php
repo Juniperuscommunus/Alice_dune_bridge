@@ -202,7 +202,7 @@ class DubDebug {
         return '[omitted]';
     }
     static function write($event,$fields=array()) {
-        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','stream_error','audio_request','audio_stream','music_stream_error','radio_source','music_sync_requested','music_sync_settled','music_transition','music_wait_native_eof','startup_position_wait','station_state','music_transfer');
+        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','stream_error','audio_request','audio_stream','music_stream_error','radio_source','music_sync_requested','music_sync_settled','music_transition','music_catch_up','music_wait_native_eof','startup_position_wait','station_state','music_transfer');
         if(!in_array($event,$allowed,true))return false;
         $s=self::settings();if(empty($s['enabled']))return false;
         if(!empty($s['network'])){$path=DubNetworkJournal::spool($s);}
