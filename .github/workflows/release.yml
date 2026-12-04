@@ -18,14 +18,27 @@ jobs:
           fetch-depth: 0
       - name: Build and verify packages
         run: |
-          python3 build.py
           python3 - <<'PY'
+          import subprocess,json,hashlib,traceback
           from pathlib import Path
-          import hashlib,json
-          request=json.loads(Path('RELEASE_3.1.8.json').read_text())
-          for name,expected in request['expected_sha256'].items():
-              actual=hashlib.sha256((Path('dist')/name).read_bytes()).hexdigest()
-              assert actual==expected,(name,actual,expected)
+          p=subprocess.run(['python3','build.py'],capture_output=True,text=True)
+          report={'returncode':p.returncode,'stdout':p.stdout,'stderr':p.stderr}
+          try:
+              assert p.returncode==0
+              request=json.loads(Path('RELEASE_3.1.8.json').read_text())
+              report['actual_sha256']={name:hashlib.sha256((Path('dist')/name).read_bytes()).hexdigest() for name in request['expected_sha256']}
+              assert report['actual_sha256']==request['expected_sha256'],report['actual_sha256']
+          except Exception:
+              report['exception']=traceback.format_exc()
+              Path('validation/RELEASE_BUILD_3.1.8.json').write_text(json.dumps(report,indent=2))
+              subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
+              subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
+              subprocess.run(['git','add','validation/RELEASE_BUILD_3.1.8.json'],check=True)
+              subprocess.run(['git','commit','-m','Record 3.1.8 build diagnostics'],check=True)
+              subprocess.run(['git','push','origin','HEAD:main'],check=True)
+              print(json.dumps(report,indent=2))
+              raise
+          print(p.stdout)
           PY
       - name: Publish update package and feed
         run: |
