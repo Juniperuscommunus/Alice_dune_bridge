@@ -296,8 +296,8 @@ class DubPluginFw extends DunePluginFw {
         } elseif(strpos(dub_get($r,'url',''),$this->base.'audio/'.$r['generation'].'.')!==0) return null;
         dub_write($this->tmp.'/active.used',$r['generation']);
         // The caption contains only music metadata. Ownership uses the unique loopback URL.
-        if($playlist) return dub_action('playlist_play',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','start_index'=>0));
-        return dub_action('launch_media_url',array('url'=>$r['url'].'|||dune_params|||show_in_recent:0','caption'=>$r['caption'],'play_in_background'=>false,'internal_player_only'=>true));
+        if($playlist) return dub_action('playlist_play',array('url'=>dub_private_media_url($r['url']),'start_index'=>0));
+        return dub_action('launch_media_url',array('url'=>dub_private_media_url($r['url']),'caption'=>$r['caption'],'play_in_background'=>false,'internal_player_only'=>true));
     }
     function queueProbeDefs() {
         $s=dub_read($this->tmp.'/queue-probe.json');
@@ -406,23 +406,30 @@ class DubPluginFw extends DunePluginFw {
         return $defs;
     }
 
+    function debugFolderDialog($defs) {
+        $defs[]=dub_button('debug_folder_close','ОК');
+        return dub_action('show_dialog',array('title'=>'Папка журнала','defs'=>$defs,'close_by_return'=>false,'preferred_width'=>1100));
+    }
+
     function handle($in) {
         $id=dub_get($in,'control_id','');
         DubDebug::init($this->data,$this->tmp);
-        if($id==='debug_folder_refresh')return $this->dialog('Папка журнала',$this->debugFolderDefs(),'debug_folder');
-        if($id==='debug_folder')return $this->dialog('Папка журнала',$this->debugFolderDefs(),'debug_folder');
+        if($id==='debug_folder_refresh'){$defs=$this->debugFolderDefs();$defs[]=dub_button('debug_folder_close','ОК');return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));}
+        if($id==='debug_folder')return $this->debugFolderDialog($this->debugFolderDefs());
         if($id==='debug_folder_open') {
             $state=dub_read($this->tmp.'/debug-folder-ui.json');$items=dub_get($state,'items',array());$i=dub_get($in,'folder_index',-1);
             if(!is_numeric($i) || !isset($items[(int)$i]))return null;$item=$items[(int)$i];
-            $defs=$this->debugFolderDefs($item['folder'],$item['root']);$defs[]=dub_button('dialog_ok','ОК');
+            $defs=$this->debugFolderDefs($item['folder'],$item['root']);$defs[]=dub_button('debug_folder_close','ОК');
             return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
         }
         if($id==='debug_folder_choose') {
             $state=dub_read($this->tmp.'/debug-folder-ui.json');
             try{DubDebug::selectFolder(dub_get($state,'root',''),dub_get($state,'folder',''));$message='Папка сохранена. Файл журнала: '.DubDebug::path();}
             catch(Exception $e){$message='Папка недоступна или запись невозможна. Выберите другую папку.';}
-            return $this->dialog('Папка журнала',array(dub_label($message)),'debug_folder');
+            return dub_action('reset_controls',array('defs'=>array(dub_label($message),dub_button('debug_folder_close','ОК')),'keep_inner_state'=>false,'initial_sel_ndx'=>0));
         }
+        if($id==='debug_folder_close')return dub_action('close_dialog_and_run',array('post_action'=>dub_input('debug_folder_root_refresh')));
+        if($id==='debug_folder_root_refresh')return dub_action('reset_controls',array('defs'=>$this->rootDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>4));
         if($id==='debug_toggle') {
             if(DubDebug::enabled()) {
                 $logPath=DubDebug::path();$ok=DubDebug::disable();

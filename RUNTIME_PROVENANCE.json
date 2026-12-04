@@ -1,11 +1,1 @@
-{
-  "version": "3.1.9-test1",
-  "baseline": "v3.1.8",
-  "runtime_changes": [
-    "bounded player Stop observer",
-    "bounded music tail wait and catch-up",
-    "confirmed audible track identity",
-    "catch-up diagnostic event"
-  ],
-  "hardware": "not run"
-}
+{"version":"3.1.9","baseline":"v3.1.9-test1","runtime_changes":["refresh parent controls after closing journal folder picker","explicit no-history parameters across launch and playlist paths"],"hardware_stop_and_drift":"accepted by user","hardware_folder_refresh":"not run"}

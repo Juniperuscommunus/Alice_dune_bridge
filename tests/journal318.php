@@ -27,7 +27,17 @@ $defs=$ui->rootDefs();$last=end($defs);check(count($defs)===6 && $last['name']==
 $dialog=$ui->handle(array('control_id'=>'debug_folder'));check($dialog['handler_string_id']==='show_dialog','folder selector opens a native dialog');
 $state=dub_read($dir.'/tmp/debug-folder-ui.json');check(count($state['items'])===2,'folder selector enumerates both mounted disks');
 $ui->handle(array('control_id'=>'debug_folder_open','folder_index'=>0));$state=dub_read($dir.'/tmp/debug-folder-ui.json');check($state['folder']!=='','directory button navigates within selected disk');
-$reply=$ui->handle(array('control_id'=>'debug_folder_choose'));check($reply['handler_string_id']==='show_dialog' && DubDebug::enabled(),'choose folder validates write access and retains enabled state');
+$reply=$ui->handle(array('control_id'=>'debug_folder_choose'));check($reply['handler_string_id']==='reset_controls' && DubDebug::enabled(),'choose folder validates write access and retains enabled state');
+$ok=end($reply['data']['defs']);check($ok['name']==='debug_folder_close','save confirmation stays in picker with its own close action');
+$closed=$ui->handle(array('control_id'=>'debug_folder_close'));$after=$closed['data']['post_action'];
+check($closed['handler_string_id']==='close_dialog_and_run' && $after['params']['control_id']==='debug_folder_root_refresh','refresh runs after picker is popped, not inside it');
+$refreshed=$ui->handle($after['params']);$updated=end($refreshed['data']['defs']);
+check($refreshed['handler_string_id']==='reset_controls' && $updated['name']==='debug_folder' && $updated['specific_def']['caption']===DubDebug::locationCaption(),'returned root displays saved folder');
+$refresh=$ui->handle(array('control_id'=>'debug_folder_refresh'));check($refresh['handler_string_id']==='reset_controls','refresh list reuses picker instead of stacking dialogs');
+$cancel=$ui->handle(array('control_id'=>'debug_folder'));$cancelButton=end($cancel['data']['defs']);check($cancelButton['name']==='debug_folder_close','cancel without choosing also returns through root refresh');
+dub_write($dir.'/tmp/debug-folder-ui.json',array('root'=>$dir.'/absent','folder'=>$dir.'/absent'));
+$previous=DubDebug::path();$failed=$ui->handle(array('control_id'=>'debug_folder_choose'));$closed=$ui->handle(array('control_id'=>'debug_folder_close'));$refreshed=$ui->handle($closed['data']['post_action']['params']);$last=end($refreshed['data']['defs']);
+check(DubDebug::path()===$previous && $last['specific_def']['caption']===DubDebug::locationCaption(),'failed folder change keeps actual selection on root');
 DubDebug::disable();
 $g=str_repeat('a',32);dub_stream_status($dir.'/tmp',$g,'HEAD','network',403,0,false,0,'playlist');dub_stream_status($dir.'/tmp',$g,'GET','data',200,123,true,0,'music_range');
 $head=dub_read($dir.'/tmp/stream-probe-'.$g.'.json');$get=dub_read($dir.'/tmp/stream-'.$g.'.json');$error=dub_read($dir.'/tmp/stream-error-'.$g.'.json');

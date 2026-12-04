@@ -8,7 +8,7 @@ function dub_queue_body($q,$base) {
         // Future tracks are unknown when the playlist is opened. Let Hi-Fi
         // read the per-file ID3 tags instead of freezing a generic caption.
         if(!empty($q['embedded_metadata'])) $title='';
-        $params=!empty($q['hifi'])?'|||dune_params|||engine:3,show_in_recent:0':'|||dune_params|||show_in_recent:0';
+        $params=!empty($q['hifi'])?'|||dune_params|||engine:3,show_in_recent:0,save_watch_history:0':'|||dune_params|||show_in_recent:0,save_watch_history:0';
         $body.='#EXTINF:-1,'.$title."\n".$base.'/cgi-bin/plugins/yandex_dune_bridge/audio/'.$key.'.'.$q['ext'].$params."\n";
     }
     return $body;

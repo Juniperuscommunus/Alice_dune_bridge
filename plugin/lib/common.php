@@ -1,5 +1,5 @@
 <?php
-define('DUB_VERSION','3.1.9-test1');
+define('DUB_VERSION','3.1.9');
 /* PHP 5.3 compatible. Never pass credentials to a shell or a logger. */
 function dub_get($a, $k, $default = null) { return is_array($a) && isset($a[$k]) ? $a[$k] : $default; }
 function dub_json($raw) {
@@ -98,9 +98,18 @@ function dub_media_title($player) {
     $artist=dub_media_text(dub_get($player,'subtitle',''));
     return !$radio && $artist!=='' && $artist!==$title?$artist.' — '.$title:$title;
 }
+function dub_private_media_url($url) {
+    $parts=explode('|||dune_params|||',$url,2);$params=array();
+    if(isset($parts[1]))foreach(explode(',',$parts[1]) as $param) {
+        $key=explode(':',$param,2);
+        if($param!=='' && !in_array($key[0],array('show_in_recent','save_watch_history'),true))$params[]=$param;
+    }
+    $params[]='show_in_recent:0';$params[]='save_watch_history:0';
+    return $parts[0].'|||dune_params|||'.implode(',',$params);
+}
 function dub_playlist_body($lease,$url) {
     $duration=(int)dub_get($lease,'duration',-1); if($duration<=0 || $duration>86400) $duration=-1;
-    return "#EXTM3U\n#EXTINF:".$duration.','.dub_media_text(dub_get($lease,'title',''),'Музыка')."\n".$url."\n";
+    return "#EXTM3U\n#EXTINF:".$duration.','.dub_media_text(dub_get($lease,'title',''),'Музыка')."\n".dub_private_media_url($url)."\n";
 }
 function dub_is_loopback($addr) {
     if(!is_string($addr) || strlen($addr)>64) return false;
