@@ -1,0 +1,10 @@
+{
+  "returncode": 0,
+  "stdout": "{\"version\": \"3.1.8\", \"installer\": \"/home/runner/work/Alice_dune_bridge/Alice_dune_bridge/dist/dune_plugin_alice_dune_bridge_3.1.8.zip\", \"installer_bytes\": 4954151, \"installer_sha256\": \"53b2fd6b7dd5dde1409781b209efd1c5f3c6de769e4aedf4621d94fb7b002ebb\", \"baseline_installer_bytes\": 14053999, \"reduction_percent\": 64.7, \"sources\": \"/home/runner/work/Alice_dune_bridge/Alice_dune_bridge/dist/alice_dune_bridge_3.1.8_sources.zip\", \"tar_gz\": \"/home/runner/work/Alice_dune_bridge/Alice_dune_bridge/dist/dune_plugin_alice_dune_bridge_3.1.8.tar.gz\", \"deterministic_zip\": true, \"hardware\": \"not run\"}\n",
+  "stderr": "",
+  "actual_sha256": {
+    "dune_plugin_alice_dune_bridge_3.1.8.tar.gz": "8f9590b9ec6b304636a7ea1006ba7e5fadc26745b436002521907a4d7eeb3257",
+    "dune_plugin_alice_dune_bridge_3.1.8.zip": "53b2fd6b7dd5dde1409781b209efd1c5f3c6de769e4aedf4621d94fb7b002ebb"
+  },
+  "exception": "Traceback (most recent call last):\n  File \"<stdin>\", line 9, in <module>\nAssertionError: {'dune_plugin_alice_dune_bridge_3.1.8.tar.gz': '8f9590b9ec6b304636a7ea1006ba7e5fadc26745b436002521907a4d7eeb3257', 'dune_plugin_alice_dune_bridge_3.1.8.zip': '53b2fd6b7dd5dde1409781b209efd1c5f3c6de769e4aedf4621d94fb7b002ebb'}\n"
+}
