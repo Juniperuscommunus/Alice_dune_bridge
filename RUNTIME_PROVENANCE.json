@@ -1,1 +1,8 @@
-{"version":"3.2.0","baseline":"v3.1.9","changes":["reuse read-only loading status snapshot","200ms active polling","Return for ordinary settings dialogs"],"hardware":"not run"}
+{
+  "version": "3.2.1",
+  "baseline": "v3.2.0",
+  "changes": [
+    "remove history suffix from control URI only"
+  ],
+  "hardware": "bare launcher command verified; complete installer not yet tested"
+}

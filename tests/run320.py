@@ -12,8 +12,8 @@ def run():
             c=subprocess.run([php,str(ROOT/'tests'/n),td],capture_output=True,text=True,timeout=180)
         rows.append(dict(kind='behavior',name=n,passed=c.returncode==0,output=c.stdout+c.stderr))
         print(n, 'PASS' if c.returncode==0 else c.stdout+c.stderr,flush=True)
-    report=dict(version='3.2.0',hardware='not run',runtime=subprocess.check_output([php,'-v'],text=True).splitlines()[0],passed=all(r['passed'] for r in rows),results=rows)
-    (ROOT/'validation/RESULTS_3.2.0.json').write_text(json.dumps(report,indent=2)+'\n')
+    report=dict(version='3.2.1',hardware='not run',runtime=subprocess.check_output([php,'-v'],text=True).splitlines()[0],passed=all(r['passed'] for r in rows),results=rows)
+    (ROOT/'validation/RESULTS_3.2.1.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(passed=report['passed'],rows=len(rows))))
     return 0 if report['passed'] else 1
 if __name__=='__main__':sys.exit(run())

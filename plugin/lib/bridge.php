@@ -312,7 +312,7 @@ class DubDune {
     function launchDirect($r) {
         dub_write($this->tmp.'/active.json',$r);
         $this->primeArtwork($r['generation']);
-        $this->command('launch_media_url',array('media_url'=>dub_private_media_url('plugin_launcher://{name=yandex_dune_bridge}{ep_media_url=bridge_start}')));
+        $this->command('launch_media_url',array('media_url'=>'plugin_launcher://{name=yandex_dune_bridge}{ep_media_url=bridge_start}'));
     }
     function advance($generation) {
         if(!$this->nativeQueue) {
@@ -413,7 +413,7 @@ class DubDune {
             dub_write($this->tmp.'/active.json',array('generation'=>$generation,'url'=>$this->base.'/cgi-bin/plugins/yandex_dune_bridge/playlist/'.$this->queue['id'].'.m3u',
                 'kind'=>'playlist','caption'=>$caption,'expires'=>time()+(($this->hifi || $info['codec']==='m3u8')?45:12)));
             $this->primeArtwork($generation,true);
-            $this->command('launch_media_url',array('media_url'=>dub_private_media_url('plugin_launcher://{name=yandex_dune_bridge}{ep_media_url=bridge_start}')));
+            $this->command('launch_media_url',array('media_url'=>'plugin_launcher://{name=yandex_dune_bridge}{ep_media_url=bridge_start}'));
             $this->queue['launched']=true;
         } else {
             $this->advanceAt=0; $this->advance($generation);
