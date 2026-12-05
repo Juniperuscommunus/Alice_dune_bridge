@@ -1,5 +1,5 @@
 <?php
-define('DUB_VERSION','3.1.9');
+define('DUB_VERSION','3.2.0');
 /* PHP 5.3 compatible. Never pass credentials to a shell or a logger. */
 function dub_get($a, $k, $default = null) { return is_array($a) && isset($a[$k]) ? $a[$k] : $default; }
 function dub_json($raw) {

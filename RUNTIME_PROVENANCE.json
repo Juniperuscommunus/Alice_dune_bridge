@@ -1,1 +1,1 @@
-{"version":"3.1.9","baseline":"v3.1.9-test1","runtime_changes":["refresh parent controls after closing journal folder picker","explicit no-history parameters across launch and playlist paths"],"hardware_stop_and_drift":"accepted by user","hardware_folder_refresh":"not run"}
+{"version":"3.2.0","baseline":"v3.1.9","changes":["reuse read-only loading status snapshot","200ms active polling","Return for ordinary settings dialogs"],"hardware":"not run"}

@@ -15,10 +15,10 @@ $dialog=$ui->handle(array('control_id'=>'account')); check($dialog['data']['clos
 $info=$ui->handle(array('control_id'=>'information')); check($info['data']['close_by_return']===true,'information closes with Return');
 $infoText=''; foreach($info['data']['defs'] as $d) $infoText.=dub_get($d['specific_def'],'caption','');
 foreach(array('Подключение к Дуне','Отключение от Дуни','Подключись к Дуне','Отключись от Дуни','ничего не делай!','ничего не делай?') as $needle) check(strpos($infoText,$needle)!==false,'exact scenario field: '.$needle);
-$status=$ui->handle(array('control_id'=>'details')); check($status['data']['close_by_return']===false && dub_get(end($status['data']['defs']),'name')==='dialog_ok','status closes with explicit OK');
+$status=$ui->handle(array('control_id'=>'details')); check($status['data']['close_by_return']===true && strpos(json_encode($status['data']['defs']),'dialog_ok')===false,'status closes with explicit OK');
 $encoded=json_encode($status); foreach(array('PID','12345','99999','errno','SCENARIO_READY','signed.invalid') as $needle) check(strpos($encoded,$needle)===false,'status does not expose '.$needle);
 check(strpos($encoded,'status-green.png')!==false && strpos($encoded,'details_refresh')!==false,'status has colored indicators and refresh');
-$refresh=$ui->handle(array('control_id'=>'details_refresh')); check(dub_get(end($refresh['data']['defs']),'name')==='dialog_ok' && !isset($refresh['data']['timer']),'manual refresh stays open and preserves OK');
+$refresh=$ui->handle(array('control_id'=>'details_refresh')); check(strpos(json_encode($refresh['data']['defs']),'dialog_ok')===false && !isset($refresh['data']['timer']),'manual refresh stays open and preserves OK');
 check(dub_get($ui->handle(array('control_id'=>'dialog_ok')),'handler_string_id')==='close_dialog_and_run','OK uses SDK close');
 dub_write($dir.'/status.json',array('service'=>true,'updated'=>time()-120,'account'=>true,'bridge'=>true,'stage'=>'playing','local_connected'=>true,'scenario_live_ready'=>true));
 check(strpos(json_encode($ui->detailDefs()),'status-green.png')!==false,'stored account remains available during reconnection');

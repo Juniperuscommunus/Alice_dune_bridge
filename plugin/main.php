@@ -269,15 +269,13 @@ class DubPluginFw extends DunePluginFw {
         return $data;
     }
     function dialog($title,$defs,$page) {
-        if(!in_array($page,array('account','information'),true)) $defs[]=dub_button('dialog_ok','ОК');
-        $data=array('title'=>$title,'defs'=>$defs,'close_by_return'=>in_array($page,array('account','information'),true),'preferred_width'=>1100); 
+        $data=array('title'=>$title,'defs'=>$defs,'close_by_return'=>true,'preferred_width'=>1100); 
         if($page==='account' && $this->loginPolling($defs)) $data=array_merge($data,$this->loginBehaviour($defs));
         return dub_action('show_dialog',$data);
     }
     function poll($page,$viewHash='') {
         if($page==='station') $page='account';
         $defs=$page==='details'?$this->detailDefs():($page==='phone'?$this->phoneDefs():$this->accountDefs());
-        if($page!=='account') $defs[]=dub_button('dialog_ok','ОК');
         $behaviour=dub_action('change_behaviour',$page==='account'?$this->loginBehaviour($defs):array('actions'=>array()));
         // An unchanged QR is left on screen. Status and picker are manual snapshots.
         if($page==='account' && $this->loginPolling($defs) && $viewHash===sha1(json_encode($defs))) return $behaviour;
@@ -471,20 +469,20 @@ class DubPluginFw extends DunePluginFw {
         if($id==='phone_test_start' || $id==='phone_test_end') {
             $this->request($id); $defs=$this->phoneDefs();
             array_unshift($defs,dub_label($id==='phone_test_start'?'Подождите 10 секунд и нажмите «Обновить». Начинайте запуск с телефона только после надписи «ГОТОВ».':'Проверка завершается. Подождите 5 секунд и нажмите «Обновить».'));
-            $defs[]=dub_button('dialog_ok','ОК'); return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+            return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
         }
         if($id==='bridge_connect' || $id==='bridge_disconnect') {
             $this->request($id);
             $message=$id==='bridge_connect'
                 ?'Запрос на включение моста отправлен. Подождите: подготовка аудио может занять до 120 секунд. Для проверки нажмите «Состояние».'
                 :'Запрос на отключение моста отправлен. Подождите до 5 секунд: останавливаем мост и возвращаем звук Станции. Для проверки нажмите «Состояние».';
-            $defs=array(dub_label($message),dub_button('details','Состояние'),dub_button('dialog_ok','ОК'));
+            $defs=array(dub_label($message),dub_button('details','Состояние'));
             return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>1));
         }
         if($id==='station_retry') {
             $this->request($id); $defs=$this->accountDefs();
             array_unshift($defs,dub_label('Запрос отправлен. Подождите до 10 секунд и нажмите «Обновить». Входить в аккаунт заново не нужно.'));
-            $defs[]=dub_button('dialog_ok','ОК'); return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+            return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
         }
         if($id==='station_refresh') { $this->request($id); return $this->poll('account'); }
         if($id==='station_select') {

@@ -848,9 +848,9 @@ class DubBridge {
         $this->loadingJob=''; $this->loadingInfo=null; $this->loadingPlayer=null; $this->loadingAt=0;
         $this->tailWaiting=false;$this->tailDeadline=0;$this->tailCheckAt=0;
     }
-    function checkLoading() {
+    function checkLoading($status=null) {
         if($this->loadingJob==='') return false;
-        $p=dub_get($this->state,'playerState',array()); $s=$this->dune->status();
+        $p=dub_get($this->state,'playerState',array()); $s=$status===null?$this->dune->status():$status;
         if((string)dub_get($p,'id','')!==(string)dub_get($this->loadingPlayer,'id','')) { $this->cancelLoading(); $this->trackId=null; return true; }
         $idle=$this->dune->idle($s) || ($this->caption==='' && method_exists($this->dune,'idleForLaunch') && $this->dune->idleForLaunch($s));
         if(!$idle && !$this->dune->owns($s,$this->caption) && !$this->gapAllowed($s)) { $this->disconnect('ownership_lost'); return true; }
@@ -969,6 +969,7 @@ class DubBridge {
         if(microtime(true)-$this->playerExitAt>=$grace)$this->disconnect('player_closed');
         return true;
     }
+    function pollInterval() { return ($this->pending || $this->loadingJob!=='')?0.2:0.75; }
     function tick() {
         if(!$this->enabled) {
             if($this->stopWatchAt && microtime(true)<$this->stopWatchAt && method_exists($this->dune,'stopEndingQueue')) {
@@ -982,7 +983,7 @@ class DubBridge {
             return;
         }
         if(microtime(true)-$this->stateTs>10) { $this->disconnect('station_lost'); return; }
-        if(microtime(true)-$this->lastCheck<0.75) return; $this->lastCheck=microtime(true);
+        if(microtime(true)-$this->lastCheck<$this->pollInterval()) return; $this->lastCheck=microtime(true);
         if($this->pending && method_exists($this->dune,'extendArtworkOpening'))$this->dune->extendArtworkOpening($this->generation,$this->deadline);
         if($this->startupNextId!==null) {
             if(microtime(true)>$this->startupNextUntil){$this->failure='STATION_NEXT_TIMEOUT';$this->disconnect('player_failed');}
@@ -994,8 +995,13 @@ class DubBridge {
             return;
         }
         if($this->checkRadioFailure())return;
-        if($this->nativeSeen && ($this->loadingJob!=='' || $this->tailWaiting) && $this->watchPlayerClosed($this->dune->status()))return;
-        if($this->checkLoading()) return;
+        // Reuse only this iteration's snapshot; never cache across player commands.
+        $loadingStatus=null;
+        if($this->nativeSeen && ($this->loadingJob!=='' || $this->tailWaiting)) {
+            $loadingStatus=$this->dune->status();
+            if($this->watchPlayerClosed($loadingStatus))return;
+        }
+        if($this->checkLoading($loadingStatus)) return;
         if($this->pending && method_exists($this->dune,'advance')) {
             $deferred=method_exists($this->dune,'launchDeferred') && $this->dune->launchDeferred($this->generation);
             $this->dune->advance($this->generation);
