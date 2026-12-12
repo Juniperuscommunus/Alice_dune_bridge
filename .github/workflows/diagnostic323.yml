@@ -1,0 +1,50 @@
+name: Build diagnostic 3.2.3-test1
+on:
+  push:
+    branches: [diagnostic-3.2.3-test1]
+    paths: [RELEASE_3.2.3-test1.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - run: python3 tests/run320.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-php-${{ matrix.php }}
+          path: validation/RESULTS_3.2.3-test1.json
+  publish:
+    needs: tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - uses: actions/download-artifact@v4
+        with:
+          path: validation/ci319
+      - run: python3 tests/run320.py
+      - run: python3 build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-3.2.3-test1
+          path: |
+            dist/dune_plugin_alice_dune_bridge_3.2.3-test1.zip
+            dist/SHA256SUMS.txt
+          retention-days: 30
