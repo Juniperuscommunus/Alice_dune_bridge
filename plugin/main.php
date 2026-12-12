@@ -269,7 +269,7 @@ class DubPluginFw extends DunePluginFw {
         return $data;
     }
     function dialog($title,$defs,$page) {
-        $data=array('title'=>$title,'defs'=>$defs,'close_by_return'=>true,'preferred_width'=>1100); 
+        $data=array('title'=>$title,'defs'=>$defs,'close_by_return'=>true,'preferred_width'=>$page==='information'?1700:1100); 
         if($page==='account' && $this->loginPolling($defs)) $data=array_merge($data,$this->loginBehaviour($defs));
         return dub_action('show_dialog',$data);
     }
