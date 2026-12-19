@@ -42,7 +42,11 @@ jobs:
           php-version: '8.4'
           extensions: curl, mbstring, simplexml, dom, xml
           coverage: none
-      - run: sudo apt-get install -y php8.4-cgi ffmpeg
+      - name: Verify installed CGI and audio test tools
+        run: |
+          command -v php-cgi
+          php-cgi -v
+          command -v ffmpeg
       - uses: actions/download-artifact@v4
         with:
           pattern: validation4-php-*
@@ -51,7 +55,7 @@ jobs:
         run: |
           python3 tests4/provenance.py
           PHP_BINARY="$(command -v php)" python3 tests4/run.py
-          PHP_CGI="$(command -v php-cgi8.4)" python3 tests4/cgi.py
+          PHP_CGI="$(command -v php-cgi)" python3 tests4/cgi.py
           PHP_BINARY="$(command -v php)" python3 tests4/worker.py
           PHP_BINARY="$(command -v php)" python3 tests10/run_transport.py
           python3 - <<'PY'
