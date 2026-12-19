@@ -1,0 +1,290 @@
+{
+  "version": "10.0.0-test3",
+  "passed": true,
+  "hardware_tested": false,
+  "runtime": "PHP 8.4.28 (cli) (built: Nov 18 2026 10:55:31) (NTS)",
+  "results": [
+    {
+      "kind": "syntax",
+      "test": "plugin/bin/artwork_cleanup.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/bin/artwork_cleanup.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/bin/preflight.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/bin/preflight.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/cgi/audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/cgi/audio.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/cgi/playlist.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/cgi/playlist.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/cgi/qr.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/cgi/qr.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/artwork.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/audio_cache.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/audio_cache.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/bridge.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/common.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/common.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/debug.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/debug.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/external_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/external_artwork.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/hls.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/hls.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/lease_gc.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/lease_gc.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/login.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/login.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/mp3_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/mp3_metadata.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/mp4_flac.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/mp4_flac.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/music10.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/music10.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/music10_io.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/music10_io.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/network_journal.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/network_journal.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/queue.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/queue.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/queue_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/queue_probe.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/radio_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/radio_artwork.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/radio_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/radio_metadata.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/radio_transport.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/radio_transport.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/scenarios.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/scenarios.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/stream_status.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/stream_status.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/wire.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/wire.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/yandex.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/yandex.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/lib/ynison_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/lib/ynison_probe.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/main.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/main.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/music10_worker.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/music10_worker.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/service.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/service.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/vendor/qrcode.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/vendor/qrcode.php\n"
+    },
+    {
+      "kind": "syntax",
+      "test": "plugin/write_network_log.php",
+      "passed": true,
+      "output": "No syntax errors detected in /workspace/scratch/b2309657a63e/alice-bridge10/plugin/write_network_log.php\n"
+    },
+    {
+      "kind": "unit",
+      "test": "engine.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":2450,\"natural_transitions\":300,\"native_seek_calls\":0,\"native_next_calls\":0,\"native_launches\":1}\n"
+    },
+    {
+      "kind": "unit",
+      "test": "controls.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"blocked_seek_keys\":16,\"pause_enabled\":true,\"stop_delivered\":true,\"controlled_playback_action\":true}\n"
+    },
+    {
+      "kind": "unit",
+      "test": "cache.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"buffer_waits\":1,\"bytes\":270004,\"range_exact\":true,\"head_no_body\":true}\n"
+    },
+    {
+      "kind": "unit",
+      "test": "compatibility.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"active_runtime_preferred\":true,\"alternate_layout_supported\":true,\"worker_ack_timeout\":true}\n"
+    },
+    {
+      "kind": "unit",
+      "test": "worker.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"audio_php_started\":true,\"missing_account_reported\":true,\"cover_independent\":true}\n"
+    },
+    {
+      "kind": "unit",
+      "test": "discovery.php",
+      "passed": true,
+      "output": "{\"passed\":true,\"multicast_failure_reproduced\":true,\"targeted_query_matches_identity\":true,\"wrong_identity_rejected\":true}\n"
+    },
+    {
+      "kind": "retained",
+      "test": "json.php",
+      "passed": true,
+      "output": "PASS signed 64-bit and ten-digit integer tokens remain exact strings\nPASS normal JSON scalar types and decimal/exponent numbers remain unchanged\nPASS numeric keys and quoted or escaped numeric text remain untouched\nPASS large Glagol-shaped appState parses without recursive string matching\nPASS large escaped strings do not consume the native regex stack\nPASS whitespace and nested array/object integer values preserve precision\nPASS integer preservation cannot repair invalid number syntax\nPASS truncated strings, invalid escapes, non-string inputs and scalar roots fail closed\nPASS JSON parsing works even with a tiny PCRE recursion limit\nPASS private file read uses the same stack-safe JSON path\nTOTAL 10 JSON parser checks passed\n"
+    },
+    {
+      "kind": "retained",
+      "test": "dune_probe.php",
+      "passed": true,
+      "output": "PASS documented XML fields pass the compatibility probe\nPASS read-only status snapshot does not require a command execution marker\nPASS mutating commands still require explicit success or timeout\nPASS explicit failed status is never accepted\nPASS unknown model admitted by actual capabilities\nPASS missing product ID does not block capable Dune\nPASS firmware below r22 stays blocked\nPASS unrecognized firmware branch stays blocked\nPASS missing firmware has its own reason\nPASS protocol below five stays blocked\nPASS eight target identifiers are accepted by the classifier without claiming hardware validation\nPASS local HTTP refusal is distinct from model validation\nPASS local timeout is distinct from firmware rejection\nPASS unexpected HTTP content never leaks into diagnostics\nPASS probe only reads status and never starts or stops playback\nPASS discovery and local WebSocket failures remain distinguishable\nPASS unrecognized Station errors do not leak exception messages\nPASS identity diagnostics reject URL-shaped payloads\nTOTAL 18 Dune probe checks passed\n"
+    },
+    {
+      "kind": "retained",
+      "test": "dialogs202.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.8 checks passed\n"
+    },
+    {
+      "kind": "retained",
+      "test": "bridge_dialog209.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.8 checks passed\nTOTAL 12 bridge feedback 2.0.9 checks passed\n"
+    },
+    {
+      "kind": "retained",
+      "test": "network319.php",
+      "passed": true,
+      "output": "TOTAL 26 network journal checks passed\n"
+    },
+    {
+      "kind": "retained",
+      "test": "qr_login.php",
+      "passed": true,
+      "output": "PASS QR API flow produces a PNG before account confirmation\nPASS QR progress includes every preparation step\nPASS QR flow uses upstream endpoints without a password\nPASS QR request preserves upstream field names\nPASS CSRF parsing accepts equivalent spacing and quotes\nPASS changed login page has an actionable safe error\nPASS missing login track has an explicit error\nPASS missing QR link has an explicit error\nPASS HTTP errors keep status without response bodies\nPASS network errors distinguish DNS timeout and TLS\nPASS raw exceptions cannot enter login diagnostics\nPASS login click records a correlated request before starting the worker\nPASS double login click does not replace a pending request\nPASS pending login shows preparation rather than only disconnected account\nPASS QR preparation reserves image space before the native dialog opens\nPASS QR uses a native Dune resource instead of CGI/HTTP\nPASS native QR image is present for the renderer\nPASS tall QR reserves its full height before any following text or button\nPASS QR URL and CSRF are absent from UI action JSON\nPASS QR appearance updates controls without closing or reopening the dialog\nPASS unchanged QR rearms only the timer without repainting controls\nPASS failed QR request shows its diagnostic code on screen\nPASS login error remains readable without a timer\nPASS failed login can be retried immediately\nPASS worker startup failure cannot look like silent unconfirmed login\nPASS cancel targets the current QR session\nPASS cancel cleanup removes private and rendered QR images\nPASS connected account shows a user-facing Dune failure without internal codes\nPASS connected account status never refreshes or closes itself\nPASS manual refresh shows the latest stored status and stays open\nPASS Station selector has no timer that could interrupt its dropdown\nPASS Station selection persists immediately without changing autostart or scheduling a dialog replacement\nPASS UDP fallback diagnostics expose only backend enums and numeric errors\nPASS voice receipt and application are visible in the stable status window\nPASS runtime diagnostics cannot render arbitrary codes or URL-shaped identities\nTOTAL 35 QR regression checks passed\n"
+    },
+    {
+      "kind": "transport",
+      "test": "run_transport.py",
+      "passed": true,
+      "output": "{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4611031, \"length\": 4611031, \"ready\": true, \"retries\": 0, \"case\": \"healthy/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 1282604, \"length\": 1282604, \"ready\": true, \"retries\": 0, \"case\": \"healthy/mp3\", \"requests\": [{\"offset\": 0, \"if_range\": null}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4602787, \"length\": 4602787, \"ready\": true, \"retries\": 0, \"case\": \"healthy/flac-mp4\", \"requests\": [{\"offset\": 0, \"if_range\": null}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4611031, \"length\": 4611031, \"ready\": true, \"retries\": 0, \"case\": \"redirect/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4611031, \"length\": 4611031, \"ready\": true, \"retries\": 0, \"case\": \"capped/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 262144, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 524288, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 786432, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 1048576, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 1310720, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 1572864, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 1835008, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 2097152, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 2359296, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 2621440, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 2883584, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 3145728, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 3407872, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 3670016, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 3932160, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 4194304, \"if_range\": \"\\\"version-1\\\"\"}, {\"offset\": 4456448, \"if_range\": \"\\\"version-1\\\"\"}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4611031, \"length\": 4611031, \"ready\": true, \"retries\": 1, \"case\": \"503/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 0, \"if_range\": null}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 4611031, \"length\": 4611031, \"ready\": true, \"retries\": 1, \"case\": \"disconnect/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 200003, \"if_range\": \"\\\"version-1\\\"\"}], \"PCM_identical\": true}\n{\"ok\": true, \"state\": \"complete\", \"code\": \"\", \"bytes\": 1282604, \"length\": 1282604, \"ready\": true, \"retries\": 1, \"case\": \"disconnect/mp3\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 200003, \"if_range\": \"\\\"version-1\\\"\"}], \"PCM_identical\": true}\n{\"ok\": false, \"state\": \"failed\", \"code\": \"M10_SOURCE_CHANGED\", \"bytes\": 200003, \"length\": 4611031, \"ready\": false, \"retries\": 1, \"case\": \"changed/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 200003, \"if_range\": \"\\\"version-1\\\"\"}]}\n{\"ok\": false, \"state\": \"failed\", \"code\": \"M10_SOURCE_CHANGED\", \"bytes\": 200003, \"length\": 4611031, \"ready\": false, \"retries\": 1, \"case\": \"ignored/flac\", \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 200003, \"if_range\": \"\\\"version-1\\\"\"}]}\n{\"case\": \"concurrent-reader/resume\", \"PCM_identical\": true, \"complete\": true, \"waits\": 79, \"requests\": [{\"offset\": 0, \"if_range\": null}, {\"offset\": 1048576, \"if_range\": \"\\\"version-1\\\"\"}]}\n"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "checks": [
+    {
+      "test": "CGI copy matches package sources byte for byte",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "actual 512-slot queue is accepted",
+      "passed": true
+    },
+    {
+      "test": "all immutable slot URLs reach native player",
+      "passed": true
+    },
+    {
+      "test": "native queue has no empty title or whitespace workaround",
+      "passed": true
+    },
+    {
+      "test": "Hi-Fi and history flags survive CGI",
+      "passed": true
+    },
+    {
+      "test": "native music has no VOD or seek prohibition",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "HEAD agrees with GET",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "ordinary player receives same full queue",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "legacy direct FLAC suffix accepted",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "oversized queue rejected",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "expired queue rejected",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally",
+      "passed": true
+    },
+    {
+      "test": "LAN requests cannot read private queue",
+      "passed": true
+    }
+  ]
+}

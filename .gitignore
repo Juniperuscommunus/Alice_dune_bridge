@@ -6,3 +6,5 @@ __pycache__/
 .env
 auth.json
 cookies.txt
+
+tests10/generated/

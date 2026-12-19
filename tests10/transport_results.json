@@ -1,0 +1,278 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": [
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4611031,
+      "length": 4611031,
+      "ready": true,
+      "retries": 0,
+      "case": "healthy/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 1282604,
+      "length": 1282604,
+      "ready": true,
+      "retries": 0,
+      "case": "healthy/mp3",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4602787,
+      "length": 4602787,
+      "ready": true,
+      "retries": 0,
+      "case": "healthy/flac-mp4",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4611031,
+      "length": 4611031,
+      "ready": true,
+      "retries": 0,
+      "case": "redirect/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4611031,
+      "length": 4611031,
+      "ready": true,
+      "retries": 0,
+      "case": "capped/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 262144,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 524288,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 786432,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 1048576,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 1310720,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 1572864,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 1835008,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 2097152,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 2359296,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 2621440,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 2883584,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 3145728,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 3407872,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 3670016,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 3932160,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 4194304,
+          "if_range": "\"version-1\""
+        },
+        {
+          "offset": 4456448,
+          "if_range": "\"version-1\""
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4611031,
+      "length": 4611031,
+      "ready": true,
+      "retries": 1,
+      "case": "503/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 0,
+          "if_range": null
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 4611031,
+      "length": 4611031,
+      "ready": true,
+      "retries": 1,
+      "case": "disconnect/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 200003,
+          "if_range": "\"version-1\""
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": true,
+      "state": "complete",
+      "code": "",
+      "bytes": 1282604,
+      "length": 1282604,
+      "ready": true,
+      "retries": 1,
+      "case": "disconnect/mp3",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 200003,
+          "if_range": "\"version-1\""
+        }
+      ],
+      "PCM_identical": true
+    },
+    {
+      "ok": false,
+      "state": "failed",
+      "code": "M10_SOURCE_CHANGED",
+      "bytes": 200003,
+      "length": 4611031,
+      "ready": false,
+      "retries": 1,
+      "case": "changed/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 200003,
+          "if_range": "\"version-1\""
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "state": "failed",
+      "code": "M10_SOURCE_CHANGED",
+      "bytes": 200003,
+      "length": 4611031,
+      "ready": false,
+      "retries": 1,
+      "case": "ignored/flac",
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 200003,
+          "if_range": "\"version-1\""
+        }
+      ]
+    },
+    {
+      "case": "concurrent-reader/resume",
+      "PCM_identical": true,
+      "complete": true,
+      "waits": 78,
+      "requests": [
+        {
+          "offset": 0,
+          "if_range": null
+        },
+        {
+          "offset": 1048576,
+          "if_range": "\"version-1\""
+        }
+      ]
+    }
+  ]
+}

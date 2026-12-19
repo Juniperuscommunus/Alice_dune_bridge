@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "results": [
+    {
+      "runtime": "PHP53",
+      "passed": true,
+      "test": "actual_worker_requires_and_invalid_job",
+      "network_used": false
+    },
+    {
+      "runtime": "PHP84",
+      "passed": true,
+      "test": "actual_worker_requires_and_invalid_job",
+      "network_used": false
+    }
+  ]
+}

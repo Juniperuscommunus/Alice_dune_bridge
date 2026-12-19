@@ -19,7 +19,11 @@ export DUB_CONTROL="$CONTROL"
 unset PHP_DEBUG
 mkdir -p "$DATA" "$TEMP" "$CONTROL" || exit 1
 chmod 700 "$DATA" "$TEMP" "$CONTROL"
-PHP="${FS_PREFIX}/firmware_ext/php/php-cgi"
+PHP=
+for php_candidate in "${FS_PREFIX}/firmware_ext/php/php-cgi" "${FS_PREFIX}/firmware/bin/php-cgi" "${FS_PREFIX}/firmware/bin/php" "${FS_PREFIX}/bin/php-cgi"; do
+  if [ -x "$php_candidate" ]; then PHP="$php_candidate"; break; fi
+done
+export DUB_PHP="$PHP"
 . "$INSTALL/bin/service_identity.sh"
 boot_code() {
   printf '{"code":"%s","updated":%s}\n' "$1" "$(date +%s)" > "$TEMP/launch.json.$$.new"
@@ -80,7 +84,7 @@ case "$1" in
     fi
     # Also cancel CGI requests waiting on the old native queue if a worker
     # required forced termination and could not run endQueue itself.
-    rm -f "$TEMP"/queue-*.json "$TEMP"/lease-*.json
+    rm -f "$TEMP"/music10-job-*.json "$TEMP"/queue-*.json "$TEMP"/lease-*.json
     rm -f "$TEMP"/audio-job-*.json "$TEMP"/audio-ready-*.json "$TEMP"/audio-lock-* "$TEMP"/cache-* "$TEMP"/cover-*.id3 "$TEMP"/cover-used-*.flag "$TEMP"/art-*.jpg
     if [ "$1" = uninstall ]; then
       rm -f "$DATA/auth.json" "$DATA/cookies.txt" "$DATA/qr-auth.json" "$DATA/restore.json" "$DATA/station-endpoint.json" "$DATA/ynison-observer.json"

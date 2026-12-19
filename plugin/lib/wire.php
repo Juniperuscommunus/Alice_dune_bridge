@@ -188,12 +188,30 @@ class DubDNS {
         foreach($devices as $id=>$device) if(self::canonicalId($id)===$key) return $device;
         return null;
     }
+    static function identityDiagnostic($devices,$wanted,$platform) {
+        $key=self::canonicalId($wanted);$rows=array();
+        foreach($devices as $id=>$d) {
+            $candidate=self::canonicalId($id);
+            $rows[]=array('sha256'=>substr(hash('sha256',$candidate),0,16),'length'=>strlen($candidate),
+                'matches'=>$candidate===$key,'same_platform'=>dub_get($d,'platform','')===$platform,
+                'platform'=>dub_get($d,'platform',''),'endpoint_valid'=>self::validEndpoint($d),
+                'separator_only_difference'=>preg_match('/^[a-f0-9-]+$/D',$key) && preg_match('/^[a-f0-9-]+$/D',$candidate) && str_replace('-','',$key)===str_replace('-','',$candidate));
+        }
+        return array('code'=>'STATION_DISCOVERY_IDENTITY','expected'=>array('sha256'=>substr(hash('sha256',$key),0,16),'length'=>strlen($key),'platform'=>$platform),
+            'devices'=>count($devices),'matched'=>self::matchDevice($devices,$wanted)!==null,'candidates'=>$rows);
+    }
     static function validEndpoint($d) {
         $ip=dub_get($d,'host',''); $p=explode('.',$ip);
         if(count($p)!==4) return false;
         foreach($p as $part) if(!preg_match('/^[0-9]{1,3}$/D',$part) || (int)$part>255 || (string)(int)$part!==$part) return false;
         return ($p[0]==='10' || ($p[0]==='192' && $p[1]==='168') || ($p[0]==='172' && (int)$p[1]>=16 && (int)$p[1]<=31) || ($p[0]==='169' && $p[1]==='254')) &&
             (int)dub_get($d,'port',0)>0 && (int)$d['port']<65536 && isset($d['device_id'],$d['platform']);
+    }
+    static function configuredHint($config,$station) {
+        $host=dub_get(dub_get($config,'station_ips',array()),dub_get($station,'id',''),'');
+        $info=dub_get($station,'quasar_info',array());
+        $hint=array('host'=>$host,'port'=>1961,'device_id'=>dub_get($info,'device_id',''),'platform'=>dub_get($info,'platform',''));
+        return $hint['device_id']!=='' && $hint['platform']!=='' && self::validEndpoint($hint)?$hint:array();
     }
     static function discover($seconds=4,$wanted='',$hint=array()) {
         $all=array(); self::$last=array('devices'=>0,'matched'=>false,'packets'=>0,'attempts'=>0);

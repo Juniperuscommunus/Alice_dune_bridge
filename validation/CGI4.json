@@ -1,0 +1,98 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "checks": [
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "all 512 immutable music slots are served",
+      "passed": true
+    },
+    {
+      "test": "nonempty captions and Hi-Fi flags",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "HEAD playlist length agrees",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "radio playlist always ordinary and preserves no-history flags",
+      "passed": true
+    },
+    {
+      "test": "native playlist has no seek prohibition or history pollution",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "oversized queue rejected",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "expired queue rejected",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: playlist.php",
+      "passed": true
+    },
+    {
+      "test": "queue not exposed to LAN",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: audio.php",
+      "passed": true
+    },
+    {
+      "test": "radio master fetched and rewritten through real CGI",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: audio.php",
+      "passed": true
+    },
+    {
+      "test": "media manifest and AAC segment leases produced",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: audio.php",
+      "passed": true
+    },
+    {
+      "test": "radio encoded AAC bytes are unchanged by CGI without cover prefix",
+      "passed": true
+    },
+    {
+      "test": "CGI exits normally: audio.php",
+      "passed": true
+    },
+    {
+      "test": "expired upstream does not become a successful audio response",
+      "passed": true
+    },
+    {
+      "test": "real upstream 403 reaches source-recovery status file",
+      "passed": true
+    }
+  ]
+}

@@ -194,7 +194,7 @@ class DubDebug {
         $s=(string)$v;
         if($key==='range') return ($s==='' || $s==='none')?'none':(preg_match('/^bytes=[0-9]{0,10}-[0-9]{0,10}$/D',$s)?$s:'invalid');
         if(strpos($s,'://')!==false || preg_match('/(?:^|_)(?:url|uri|path)$/i',$key)) return '[location sha256='.substr(hash('sha256',$s),0,16).']';
-        $keys=array('version','php','sapi','os','curl','ssl','command','code','format','codec','audio_track.0.codec','error_kind','phase','state','decoder','stage','failure','error','product','firmware','product_id','firmware_version','protocol_version','protocol','mode','class','file','sha256','host','player_state','playback_state','command_status','handoff_result','phase','socket_state','backend','stream_state','dns_state','handoff_result','local_code','scenario_code','login_state','method','ro.product.model','ro.product.device','ro.build.version.release','ro.build.version.sdk','engine','action','source','player_type','buffering');
+        $keys=array('platform','version','php','sapi','os','curl','ssl','command','code','format','codec','audio_track.0.codec','error_kind','phase','state','decoder','stage','failure','error','product','firmware','product_id','firmware_version','protocol_version','protocol','mode','class','file','sha256','host','player_state','playback_state','command_status','handoff_result','phase','socket_state','backend','stream_state','dns_state','handoff_result','local_code','scenario_code','login_state','method','ro.product.model','ro.product.device','ro.build.version.release','ro.build.version.sdk','engine','action','source','player_type','buffering');
         $functions=array('json_encode','json_decode','curl_init','curl_exec','openssl_random_pseudo_bytes','hash_hmac','gzcompress','flock','mb_convert_encoding','stream_socket_client','mb_substr','CURLOPT_PROGRESSFUNCTION');
         if(in_array($key,$keys,true) || (is_numeric($key) && in_array($s,$functions,true)) || preg_match('/^-?[0-9]+(?:\.[0-9]+)?$/D',$s)) {
             $s=(string)substr($s,0,160); return preg_match('/^[A-Za-z0-9_.:+ ()\/-]*$/D',$s)?$s:'[omitted]';
@@ -202,7 +202,7 @@ class DubDebug {
         return '[omitted]';
     }
     static function write($event,$fields=array()) {
-        $allowed=array('debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','stream_error','audio_request','audio_stream','music_stream_error','radio_source','music_sync_requested','music_sync_settled','music_transition','music_catch_up','music_wait_native_eof','startup_position_wait','station_state','music_transfer');
+        $allowed=array('music10_format','music10_cover_osd','external_cover_published','external_cover_error','external_cover_release','station_discovery','music10','debug_enabled','debug_disabled','storage_selected','preflight','service_launch','service_start','service_exit','service_fatal','request_queued','bridge_event','dune_probe','dune_command','dune_error','service_exception','ui_error','audio_prepare_error','handoff','hls_start','hls_ready','hls_error','hls_request','hls_end','hls_playlist','native_state','status','radio_metadata_error','radio_logo_selected','radio_metadata_updated','queue_advance','stream_error','audio_request','audio_stream','music_stream_error','radio_source','music_sync_requested','music_sync_settled','music_transition','music_catch_up','music_wait_native_eof','startup_position_wait','station_state','music_transfer');
         if(!in_array($event,$allowed,true))return false;
         $s=self::settings();if(empty($s['enabled']))return false;
         if(!empty($s['network'])){$path=DubNetworkJournal::spool($s);}
@@ -223,7 +223,7 @@ class DubDebug {
         $interval=in_array($event,array('status','dune_probe'),true)?60:30;
         if($signature===dub_get($last,'hash') && $now-(float)dub_get($last,'at',0)<$interval){flock($lock,LOCK_UN);fclose($lock);return true;}
         if($now-(float)dub_get($meta,'window',0)>=1){$meta['window']=$now;$meta['count']=0;}
-        if((int)dub_get($meta,'count',0)>=6 && !in_array($event,array('service_fatal','dune_error','audio_prepare_error','hls_error','stream_error','handoff','radio_source','station_state','native_state','music_transfer'),true)){flock($lock,LOCK_UN);fclose($lock);return true;}
+        if((int)dub_get($meta,'count',0)>=6 && !in_array($event,array('service_fatal','dune_error','audio_prepare_error','hls_error','stream_error','handoff','radio_source','station_state','native_state','music_transfer','music10_format'),true)){flock($lock,LOCK_UN);fclose($lock);return true;}
         $meta['count']=(int)dub_get($meta,'count',0)+1;
         $meta['events'][$key]=array('hash'=>$signature,'at'=>$now);
         if(count($meta['events'])>80)$meta['events']=array_slice($meta['events'],-60,null,true);

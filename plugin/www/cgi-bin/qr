@@ -6,4 +6,9 @@ export DUB_INSTALL="$ROOT"
 . "$ROOT/bin/runtime.sh"
 export SCRIPT_FILENAME="$ROOT/cgi/qr.php"
 export REDIRECT_STATUS=200
-exec "${FS_PREFIX}/firmware_ext/php/php-cgi" -c "$ROOT/bin"
+PHP=
+for php_candidate in "${FS_PREFIX}/firmware_ext/php/php-cgi" "${FS_PREFIX}/firmware/bin/php-cgi" "${FS_PREFIX}/firmware/bin/php" "${FS_PREFIX}/bin/php-cgi"; do
+  if [ -x "$php_candidate" ]; then PHP="$php_candidate"; break; fi
+done
+[ -n "$PHP" ] || exit 1
+exec "$PHP" -c "$ROOT/bin"

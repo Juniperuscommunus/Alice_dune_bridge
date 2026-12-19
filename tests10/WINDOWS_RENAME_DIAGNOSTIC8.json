@@ -1,0 +1,14 @@
+{
+  "production_modified": false,
+  "host_only_adapter": true,
+  "results": {
+    "hifi": {
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":2497,\"natural_transitions\":300,\"native_seek_calls\":0,\"native_next_calls\":0,\"native_launches\":1}\n"
+    },
+    "normal": {
+      "passed": true,
+      "output": "{\"windows_rename_retry\":1,\"first_error\":\"rename(C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/queue-1d34863459dd5874dfcb90065bc40bcc.json.9588.new,C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/queue-1d34863459dd5874dfcb90065bc40bcc.json): Access is denied (code: 5)\"}\n{\"windows_rename_retry\":1,\"first_error\":\"rename(C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/queue-1d34863459dd5874dfcb90065bc40bcc.json.9588.new,C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/queue-1d34863459dd5874dfcb90065bc40bcc.json): Access is denied (code: 5)\"}\n{\"windows_rename_retry\":1,\"first_error\":\"rename(C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/active.used.9588.new,C:\\\\workspace\\\\e8-o5bwtnem\\/long-run\\/tmp\\/active.used): Access is denied (code: 5)\"}\n{\"passed\":true,\"checks\":2497,\"natural_transitions\":300,\"native_seek_calls\":0,\"native_next_calls\":0,\"native_launches\":1}\n"
+    }
+  }
+}

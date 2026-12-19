@@ -1,0 +1,38 @@
+{
+  "device": "tv689a",
+  "firmware": "261205_0347_r25",
+  "method": "Native Dune VOD fixture A/B, local MP3, no Station account in probe",
+  "baseline5": "playing, slot 1, position 1",
+  "test6": "navigator; zero audio requests",
+  "title6": "nonblank global/future labels, timer preserved: playing, slot 2, position 4",
+  "series_only": "global blank: navigator, zero audio requests",
+  "timer_removed": "global blank: navigator, zero audio requests",
+  "normal_player": "nonblank labels: audio GET and initializing; advancing clock not captured",
+  "conclusion": "Whitespace-only global VOD title causes launch failure on this firmware. Timer removal does not resolve it.",
+  "unchanged_test6_modules": {
+    "service.php": true,
+    "lib/yandex.php": true,
+    "lib/wire.php": true,
+    "lib/login.php": true,
+    "lib/music10_io.php": true,
+    "lib/audio_cache.php": true,
+    "lib/mp4_flac.php": true,
+    "cgi/audio.php": true,
+    "bin/runtime.sh": true,
+    "bin/service.sh": true
+  },
+  "limitations": [
+    "Full test7 music session not yet verified on physical Dune",
+    "Artwork visibility and audible long-session continuity require manual test",
+    "No Realtek decoder tested"
+  ],
+  "cleanup": {
+    "private_plugin": "removed; Dune reports application not installed",
+    "probe_packages": "both removed; Explorer count 9 and no launch_probe names"
+  },
+  "negative_regression_test": {
+    "baseline_test6_failed": true,
+    "reason": "blank VOD title prevents native launch",
+    "test7": "portable6.php passed on PHP5.3 with both decoder settings"
+  }
+}

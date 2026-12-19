@@ -1,0 +1,25 @@
+<?php
+require dirname(__FILE__).'/fixtures318.php';require_once $base.'/plugin/lib/stream_status.php';
+list($b,$d,$h,$j,$v)=fixture318('radio');$a='https://radio.invalid/live.m3u8?ticket=a';
+$b->update(radio318('fm',$a));$b->connect();
+check($b->loadingJob!=='' && $b->radioAwaitId==='' && !$v->sent,'valid current radio source immediately prepares without ping or NEXT');
+$fresh='https://radio.invalid/live.m3u8?ticket=latest';$b->update(radio318('fm',$fresh));$ack=radio318('fm',$fresh);$b->update(array('state'=>$ack['state']));
+$j->ready($b->loadingJob);tick318($b);tick318($b);$h->s['playback_position']='1';tick318($b);
+check($b->enabled && !$b->pending && !$d->hifi,'ordinary HLS radio confirms');$g=$b->generation;
+$lease=dub_read($d->tmp.'/lease-'.$g.'.json');check($lease['url']===$fresh,'lease uses latest source during preparation');
+$updated='https://radio.invalid/live.m3u8?ticket=updated';$b->update(radio318('fm',$updated));$lease=dub_read($d->tmp.'/lease-'.$g.'.json');
+check($lease['url']===$updated && $b->generation===$g && $h->launches===1 && !$h->nexts,'same station updates source without relaunch');
+dub_stream_status($d->tmp,$g,'HEAD','network',403,0,false,0,'playlist');tick318($b);
+check($b->radioRetries===1 && $b->radioAwaitId==='fm','explicit source error requests one refresh');
+$recovered='https://radio.invalid/live.m3u8?ticket=recovered';$b->update(radio318('fm',$recovered));check($b->loadingJob!=='' && $b->enabled,'new source resumes recovery');
+$j->ready($b->loadingJob);tick318($b);tick318($b);$h->s['playback_position']='1';tick318($b);
+check($b->enabled && !$b->pending && $b->generation!==$g && $h->launches===1,'recovery reuses open player');
+dub_stream_status($d->tmp,$b->generation,'GET','network',503,0,false,28,'playlist');tick318($b);check($b->radioRetries===1 && $b->radioAwaitId==='','second source error cannot refresh endlessly');$b->disconnect();
+list($b,$d,$h,$j,$v)=fixture318('missing');$frame=radio318('fm-missing',$a);$b->update(array('state'=>$frame['state']));$b->connect();
+check($b->stage==='radio_source_waiting' && !$h->launches,'only genuinely missing source waits');$b->radioAwaitUntil=microtime(true)-1;tick318($b);
+check(!$b->enabled && $b->failure==='RADIO_SOURCE_TIMEOUT','missing source times out explicitly');
+list($b,$d,$h,$j,$v)=fixture318('new-station-during-wait');$frame=radio318('missing-old',$a);$b->update(array('state'=>$frame['state']));$b->connect();
+$b->update(radio318('new-station',$a));check($b->radioAwaitId==='' && $b->loadingJob!=='','new station cancels the previous missing-source wait');$b->disconnect();
+list($b,$d,$h,$j,$v)=fixture318('cancel-next');$b->startupNextNeeded=true;$b->update(state('old'));$b->connect();$b->update(radio318('chosen-radio',$a));
+check($b->loadingJob!=='' && $b->startupNextId===null,'radio selection cancels initial music NEXT wait');$b->disconnect();
+echo 'TOTAL '.$checks." radio launch/recovery checks passed\n";

@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "version": "4.0.0",
+  "music_baseline": "10.0.0-test10 accepted by user",
+  "radio_baseline": "v3.2.2",
+  "original_logos_verified": true,
+  "logos_count": 81,
+  "files": {
+    "lib/music10.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "72600822d2ebf54ba22c2c2ce38091574416fbc300d600b6dddf0076cb1e7a65"
+    },
+    "lib/music10_io.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "94c2e4e3d114d3f3533d75e555dfd2ed1d1d27c10f4fa4d3405f05c69cd49c99"
+    },
+    "lib/music10_format.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "62f236dda0d5fe50cefa32deaa4963c88db3683f144fbaccf64d942d68a02160"
+    },
+    "lib/music10_progressive.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "d9275b73242b891e322efeb5ab0f08fa275b68b297c58eec16aca74d94b9cb00"
+    },
+    "lib/music10_range_source.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "780e058a725c9f833ffba98e3e88a2228383bf18a4ec6090b741bc76de90a9fe"
+    },
+    "lib/music10_display.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "45c4012df722652e123bf541d4bef149dd159defb24d54a1fb1a18ade5f12a05"
+    },
+    "lib/bridge.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "43a547da5ecf3e9d05d5fcc0beae1898de6b608f74a46570e74d29affc8e079a"
+    },
+    "lib/audio_cache.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "7a21c14ba801ffc638f07e1d44b08b067fc146545ca50d23617de7758b1c251f"
+    },
+    "lib/queue.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "056f36f762569e81ff4c100523ea77811a659afae5abf54c0f7b4f06eaf8a09b"
+    },
+    "cgi/audio.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "b5efdeb243d1f5c66f95dd93ae47c95d49a7bfafdc279f5450b8375e72576250"
+    },
+    "cgi/playlist.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "f349949fa1092ff8f3130fb0d9272b32e31b842e5f0129976223a1dd2d836296"
+    },
+    "music10_worker.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "4ee22c2759dc989769955411b0a47d15375c903600f9375125401201e448af64"
+    },
+    "lib/artwork.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "8f595c4f0d18c15cbe5e86a0d70716b860463a13aaf969499180dc78f8b0ef7b"
+    },
+    "lib/external_artwork.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "90f15aa551964b98d48fb91217a11a23a2f14a18895aeac13bab4fe0ee0356cf"
+    },
+    "lib/mp4_flac.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "ca92694a45aa0e29fc61591eca45eef69ea42f64d9f7160f4fd4f074c96cab14"
+    },
+    "lib/wire.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "8492b3e6073263e05b39346cc6bf554df27a1c099c0084ece1c547b7180624a0"
+    },
+    "lib/yandex.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "85efcf1cf48f1d9bf0a034920c64a0a0bd3b2a5211323c08ed1a8d2c7501fc86"
+    },
+    "lib/radio_metadata.php": {
+      "source": "public v3.2.2",
+      "sha256": "6a1504f4a05e397b273c94bdaea4a2a8b78242e283a45605b65f36b3c7f84c53"
+    },
+    "lib/radio_artwork.php": {
+      "source": "public v3.2.2",
+      "sha256": "4cbb211f912fd8989b10826bf047bb9a7ca1e29b141a6e9a3ae17a058eb5512e"
+    },
+    "lib/radio_transport.php": {
+      "source": "public v3.2.2",
+      "sha256": "68d47d1d659c361d1617a270d64bc24a354406f669d420b048c7910b4984d02a"
+    },
+    "lib/stream_status.php": {
+      "source": "public v3.2.2",
+      "sha256": "9739a93044c98f933f67c3c039522d7e451b4add2442b25e73652cf9eff3843b"
+    },
+    "radio/catalog.json": {
+      "source": "public v3.2.2",
+      "sha256": "81a82b5af31c0054f3061745696066b2ae62caa1fbcc384d1d5cb44292b6d99a"
+    },
+    "lib/radio_bridge.php": {
+      "source": "public v3.2.2",
+      "class_renames_only": true,
+      "sha256": "8a552501ff86218d755fa0230000177021877fcc1dcfeb81fb229cb4e32e5284"
+    }
+  }
+}

@@ -33,7 +33,7 @@ function dub_yn_registration($id) {
             'entityContext'=>'BASED_ON_ENTITY_BY_DEFAULT','fromOptional'=>''),
             'status'=>array('paused'=>true,'playbackSpeed'=>1,'version'=>$version)),
         'device'=>array('capabilities'=>array('canBePlayer'=>false,'canBeRemoteController'=>true,'volumeGranularity'=>0),
-            'info'=>array('deviceId'=>$id,'type'=>'WEB','title'=>'Alice Dune queue observer','appName'=>'Alice Dune bridge'),
+            'info'=>array('deviceId'=>$id,'type'=>'WEB','title'=>'Alice Dune queue observer','appName'=>'Alice Dune bridge 10'),
             'volumeInfo'=>array('volume'=>0)),
         'isCurrentlyActive'=>false),
         'rid'=>dub_uuid(),'playerActionTimestampMs'=>'0','activityInterceptionType'=>'DO_NOT_INTERCEPT_BY_DEFAULT');

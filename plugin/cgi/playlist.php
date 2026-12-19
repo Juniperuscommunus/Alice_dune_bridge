@@ -7,7 +7,7 @@ if(!preg_match('~^/([a-f0-9]{32})\.m3u$~D',(string)dub_get($_SERVER,'PATH_INFO',
 $paths=dub_paths(); $q=dub_read($paths[1].'/queue-'.$match[1].'.json');
 $port=(int)getenv('HD_HTTP_LOCAL_PORT'); if(!$port) $port=80;
 if($q) {
-    if(dub_get($q,'expires',0)<time() || !in_array(dub_get($q,'ext'),array('mp4','mp3','m3u8','bin'),true) || count((array)dub_get($q,'slots',array()))>128) { header('Status: 410 Gone'); exit; }
+    if(dub_get($q,'expires',0)<time() || !in_array(dub_get($q,'ext'),array('flac','mp4','mp3','m3u8','bin'),true) || count((array)dub_get($q,'slots',array()))>512) { header('Status: 410 Gone'); exit; }
     foreach($q['slots'] as $key) if(!preg_match('/^[a-f0-9]{32}$/D',$key)) { header('Status: 410 Gone'); exit; }
     $body=dub_queue_body($q,'http://127.0.0.1:'.$port);
 } else {

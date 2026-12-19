@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-18",
+  "device": "tv689a Duo Cinema 8K",
+  "firmware": "261205_0347_r25",
+  "scope": "Prepared NAS media only; not plugin HTTP spool or combined test10",
+  "fixtures": {"seconds_per_track": 8, "sample_rate": 44100, "bits": 16, "channels": 2, "peak_dbfs": -40, "mp3_kbps": 320},
+  "listener_reports": [
+    {"player": "hifi", "transition": "flac->mp3", "first_attempt": "not heard", "repeat": "clean"},
+    {"player": "hifi", "transition": "mp3->flac", "result": "clean"},
+    {"player": "hifi", "transition": "flac->flac", "result": "clean"},
+    {"player": "hifi", "transition": "mp3->mp3", "result": "clean"}
+  ],
+  "labels": {"screenshot_on_device": "20261218192154.png", "header": "1/2 Queue label A", "main_title": "Native tag A", "successor_tag": "Native tag B", "long_url_visible": false},
+  "ordinary_decoder_verified": false,
+  "ordinary_fixture_note": "Omitting engine on local files selected the system Hi-Fi default; this is not counted as an ordinary decoder comparison.",
+  "station_used": false,
+  "system_volume_changed": false,
+  "real_music_artifact_reproduced": false,
+  "real_music_artifact_fixed": false,
+  "combined_test10_installed": false
+}

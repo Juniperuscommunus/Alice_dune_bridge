@@ -34,7 +34,7 @@ if(!empty($lease['native_hls']) && $m[2]==='m3u8') {
     header('Status: 302 Found');header('Location: '.$lease['url']);header('Cache-Control: no-store');
     $trace('redirect',302,0,false,0,'playlist');exit;
 }
-if(!empty($lease['music_plan'])) {dub_music_serve($lease,$tmp,$rootKey,$method,dub_get($_SERVER,'HTTP_RANGE',''),$trace);exit;}
+if(!empty($lease['music10_job'])) {require_once dirname(__FILE__).'/../lib/music10_io.php';m10_stream_file($lease,$tmp,$method,dub_get($_SERVER,'HTTP_RANGE',''));exit;}
 if(!empty($lease['file'])) {
     $file=dub_audio_cache_path($tmp,$lease['file']);
     if($file==='') { header('Status: 410 Gone'); exit; }

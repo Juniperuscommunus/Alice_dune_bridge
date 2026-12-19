@@ -1,0 +1,20 @@
+{
+  "version": "10.0.0-test8",
+  "passed": true,
+  "results": [
+    {
+      "test": "format8.php",
+      "baseline": "10.0.0-test7",
+      "passed": true,
+      "exit_code": 255,
+      "output": "\nFatal error: Uncaught Exception: MP3 downgrade bypassed lossless candidate in C:\\workspace\\negative8-826zl5o2\\format8.php:11\nStack trace:\n#0 {main}\n  thrown in C:\\workspace\\negative8-826zl5o2\\format8.php on line 11\n"
+    },
+    {
+      "test": "receipt8.php",
+      "baseline": "10.0.0-test7",
+      "passed": true,
+      "exit_code": 255,
+      "output": "\nFatal error: Uncaught Exception: fresh GUI reopen receipt rejected after advance marked generation used in C:\\workspace\\negative8-826zl5o2\\receipt8.php:13\nStack trace:\n#0 {main}\n  thrown in C:\\workspace\\negative8-826zl5o2\\receipt8.php on line 13\n"
+    }
+  ]
+}

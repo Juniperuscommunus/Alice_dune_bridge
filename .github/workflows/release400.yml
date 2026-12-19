@@ -1,0 +1,81 @@
+name: Publish stable 4.0.0
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE_4.0.0.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-4.0.0
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - run: python3 tests4/provenance.py
+      - run: PHP_BINARY="$(command -v php)" python3 tests4/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation4-php-${{ matrix.php }}
+          path: validation/RESULTS4.json
+  publish:
+    needs: tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, simplexml, dom, xml
+          coverage: none
+      - run: sudo apt-get install -y php8.4-cgi ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: validation4-php-*
+          path: validation/ci4
+      - name: Verify combined plugin and build identical installer/update contents
+        run: |
+          python3 tests4/provenance.py
+          PHP_BINARY="$(command -v php)" python3 tests4/run.py
+          PHP_CGI="$(command -v php-cgi8.4)" python3 tests4/cgi.py
+          PHP_BINARY="$(command -v php)" python3 tests4/worker.py
+          PHP_BINARY="$(command -v php)" python3 tests10/run_transport.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          x=json.loads(Path('tests10/transport_results.json').read_text())
+          x['version']='4.0.0'
+          Path('validation/TRANSPORT4.json').write_text(json.dumps(x,indent=2))
+          PY
+          python3 build.py
+      - name: Publish stable packages and update feed together
+        run: |
+          mkdir -p packages
+          cp dist/dune_plugin_alice_dune_bridge_4.0.0.zip packages/
+          cp dist/dune_plugin_alice_dune_bridge_4.0.0.tar.gz packages/
+          cp dist/alice_dune_bridge_4.0.0_sources.zip packages/
+          cp dist/SHA256SUMS.txt packages/SHA256SUMS_4.0.0.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add packages/*4.0.0* update_info.xml validation/*4.json validation/ci4
+          git commit -m 'Publish 4.0.0 stable packages and update feed'
+          git push origin HEAD:main
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v4.0.0 dist/dune_plugin_alice_dune_bridge_4.0.0.zip dist/dune_plugin_alice_dune_bridge_4.0.0.tar.gz dist/alice_dune_bridge_4.0.0_sources.zip dist/SHA256SUMS.txt --target "$(git rev-parse HEAD)" --title 'Alice Dune bridge 4.0.0' --notes-file RELEASE_NOTES_4.0.0_RU.md --latest

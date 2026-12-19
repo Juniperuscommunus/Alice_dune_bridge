@@ -1,0 +1,207 @@
+{
+  "passed": true,
+  "music_accepted_by_user": true,
+  "radio_accepted_by_user_in_322": true,
+  "new_combined_hardware_tested": false,
+  "public_commit": "6f2e2ecdb2cb873079fc335ccb7e74d190f6fd87",
+  "files": {
+    "lib/music10.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "72600822d2ebf54ba22c2c2ce38091574416fbc300d600b6dddf0076cb1e7a65"
+    },
+    "lib/music10_io.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "94c2e4e3d114d3f3533d75e555dfd2ed1d1d27c10f4fa4d3405f05c69cd49c99"
+    },
+    "lib/music10_format.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "62f236dda0d5fe50cefa32deaa4963c88db3683f144fbaccf64d942d68a02160"
+    },
+    "lib/music10_progressive.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "d9275b73242b891e322efeb5ab0f08fa275b68b297c58eec16aca74d94b9cb00"
+    },
+    "lib/music10_range_source.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "780e058a725c9f833ffba98e3e88a2228383bf18a4ec6090b741bc76de90a9fe"
+    },
+    "lib/music10_display.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "45c4012df722652e123bf541d4bef149dd159defb24d54a1fb1a18ade5f12a05"
+    },
+    "lib/bridge.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "43a547da5ecf3e9d05d5fcc0beae1898de6b608f74a46570e74d29affc8e079a"
+    },
+    "lib/audio_cache.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "7a21c14ba801ffc638f07e1d44b08b067fc146545ca50d23617de7758b1c251f"
+    },
+    "lib/queue.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "056f36f762569e81ff4c100523ea77811a659afae5abf54c0f7b4f06eaf8a09b"
+    },
+    "cgi/audio.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "b5efdeb243d1f5c66f95dd93ae47c95d49a7bfafdc279f5450b8375e72576250"
+    },
+    "cgi/playlist.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "f349949fa1092ff8f3130fb0d9272b32e31b842e5f0129976223a1dd2d836296"
+    },
+    "music10_worker.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "4ee22c2759dc989769955411b0a47d15375c903600f9375125401201e448af64"
+    },
+    "lib/artwork.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "8f595c4f0d18c15cbe5e86a0d70716b860463a13aaf969499180dc78f8b0ef7b"
+    },
+    "lib/external_artwork.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "90f15aa551964b98d48fb91217a11a23a2f14a18895aeac13bab4fe0ee0356cf"
+    },
+    "lib/mp4_flac.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "ca92694a45aa0e29fc61591eca45eef69ea42f64d9f7160f4fd4f074c96cab14"
+    },
+    "lib/wire.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "8492b3e6073263e05b39346cc6bf554df27a1c099c0084ece1c547b7180624a0"
+    },
+    "lib/yandex.php": {
+      "source": "accepted 10.0.0-test10",
+      "identity_mapping_only": "alice_dune_bridge10 -> yandex_dune_bridge",
+      "sha256": "85efcf1cf48f1d9bf0a034920c64a0a0bd3b2a5211323c08ed1a8d2c7501fc86"
+    },
+    "lib/radio_metadata.php": {
+      "source": "public v3.2.2",
+      "sha256": "6a1504f4a05e397b273c94bdaea4a2a8b78242e283a45605b65f36b3c7f84c53"
+    },
+    "lib/radio_artwork.php": {
+      "source": "public v3.2.2",
+      "sha256": "4cbb211f912fd8989b10826bf047bb9a7ca1e29b141a6e9a3ae17a058eb5512e"
+    },
+    "lib/radio_transport.php": {
+      "source": "public v3.2.2",
+      "sha256": "68d47d1d659c361d1617a270d64bc24a354406f669d420b048c7910b4984d02a"
+    },
+    "lib/stream_status.php": {
+      "source": "public v3.2.2",
+      "sha256": "9739a93044c98f933f67c3c039522d7e451b4add2442b25e73652cf9eff3843b"
+    },
+    "radio/catalog.json": {
+      "source": "public v3.2.2",
+      "sha256": "81a82b5af31c0054f3061745696066b2ae62caa1fbcc384d1d5cb44292b6d99a"
+    },
+    "lib/radio_bridge.php": {
+      "source": "public v3.2.2",
+      "class_renames_only": true,
+      "sha256": "8a552501ff86218d755fa0230000177021877fcc1dcfeb81fb229cb4e32e5284"
+    }
+  },
+  "original_logos": {
+    "radio/README_RU.txt": "ad4d8e4535615419ab064cb97244c38156e7bcaa339fa10bed914d6e682f110d",
+    "radio/SOURCES.csv": "c43eb960300dbfd26d511f8976172bceef582e66874e64288e8c67754464f1cb",
+    "radio/MISSING.txt": "75c961c371eb296f269ec25f431bc44c373b34015377e5fb77aade8f4a12b62b",
+    "radio/catalog.json": "81a82b5af31c0054f3061745696066b2ae62caa1fbcc384d1d5cb44292b6d99a",
+    "radio/logos/station-029.jpg": "e724f3e4ee69c17b8e00cd08896b12ca1b22c9269511cafceb9f1422e64655d1",
+    "radio/logos/station-005.jpg": "4473a6bd909f4a5980c829c2640a05a58328aa904c3880de0d714b8e6979794d",
+    "radio/logos/station-064.jpg": "dc657965f10136c2d74479127350a8fee7de917ae817858d9c0a63f4684ce2ba",
+    "radio/logos/station-012.jpg": "dd49055d44642aab85cbee71e198cf8265db4a74e6ec347c67ac9766fc64e238",
+    "radio/logos/station-039.jpg": "0efdff7c07f786b4f3127e8f05b1475a8154f29566b174ae621a6756c3e205b4",
+    "radio/logos/station-022.jpg": "9458bd831f837510666c1be36adb73491b3e935f59493b8902e5fdfe23372040",
+    "radio/logos/station-024.jpg": "27ad4aed9e85d1da7409c64ec50366932afb984b5fa22036e28e860caaf858b2",
+    "radio/logos/station-053.jpg": "d0d379d1b443302781810256c1191c284b26f63bb78be94dde58d2fec229c433",
+    "radio/logos/station-014.jpg": "ad65e0ae62e327b0684b80d18d5b26576abf00791cbf3ad07022e6b249d385a9",
+    "radio/logos/station-016.jpg": "d6885f8086bb73cc7379c4385baa8a2f798f5fbd1d6dde1138df7104fe3356c8",
+    "radio/logos/station-066.jpg": "70dae591a483e8f8b2b76272d8519d5f98bc2f1181752e2c0a744a345e2e57f7",
+    "radio/logos/station-076.jpg": "0a60ede12bd326387c371022838df4dc5bcfb0667181ca7c77eb12e05dcd5092",
+    "radio/logos/station-060.jpg": "7af832d09538012dc68a35328b8145b74365ef57fddc46a7fd3d50d8241c3df9",
+    "radio/logos/station-063.jpg": "e079a269a7e1a9a8550854ccc42ba5fe8c853b0f9d291b1e60c1d5b2e84e8d07",
+    "radio/logos/station-059.jpg": "3a6bc1e2c0a5dc984053642fa022357f23e89a50c54bd4e35e8ed30034efef06",
+    "radio/logos/station-004.jpg": "8e3e6a792a6a9c385644926ff2998ce6ffecbc528c0a0d12ea1b07acb3f91a8e",
+    "radio/logos/station-030.jpg": "fbb2628b11d956d59696877606d45baac1df7cd9c021185a2f2d8c019ea085fc",
+    "radio/logos/station-007.jpg": "cc166c548bea074fdd1c41e0e9af581b0f82034887a339c5c42fdb4d3f873eec",
+    "radio/logos/station-001.jpg": "754199cf6f4ac815f073606b3f06a084b8ed949f898ec2011cb91949d61c492d",
+    "radio/logos/station-037.jpg": "8dba237c790acc36572ed803be5604973f2743c40947a9b7256ce4ea5a778e53",
+    "radio/logos/station-048.jpg": "715e13966ce58e39b866896106f8c5482db99e9b1d697b75b6c895b57ba881af",
+    "radio/logos/station-006.jpg": "92490fadf38faedcf88d613df3b55c6c7d1c45dd27fad003fae45f406694c1ef",
+    "radio/logos/station-015.jpg": "5f64e3c30a601303c53c808d99bd0b2217f7b9f33bd7129d4a9770b63549e934",
+    "radio/logos/station-009.jpg": "89ec3e1bf5911f5d47cee8db50fe449a6f08685bc8b97f282d43b84e92337a3e",
+    "radio/logos/station-020.jpg": "22c3f605f65942231ae58dad7f5333bd1bf47a580f626ed6ee9fb11c222b75ec",
+    "radio/logos/station-031.jpg": "8480e3f51538b774551cff7cd353cc8371664b9ca092be4118c808346663021d",
+    "radio/logos/station-033.jpg": "647b07b5d657e47237cd8310e2b79bb1aa5061a86865262f0747d46b3c9834b0",
+    "radio/logos/station-028.jpg": "47f1b8df849ca3c5aeb31e0b5384f2e6b6ea3a04e99db3cf98adc00026610d7d",
+    "radio/logos/station-035.jpg": "367f43d935bcde4a11a4e1cf0cb7358ef6bf659e0ff9cddd3ece031dda911465",
+    "radio/logos/station-069.jpg": "ad98ec385c367ec9e8b89e329a1f45cbb7b086d470f5f08483d5c934c847f8fc",
+    "radio/logos/station-032.jpg": "c28aac0840994614f1bf9ddda1de7701945f8ae99d5eda30e69794ea8bb08c85",
+    "radio/logos/station-062.jpg": "15586843a792791af5b8df373a94d0bbef9248a37f14bd080f281aed6f3e33e1",
+    "radio/logos/station-021.jpg": "3203f4e38c9bce99896e59bb1fdf93c242ad24b8b52ff37b16d40ed342a0cb7e",
+    "radio/logos/station-049.jpg": "ab2fce03ac7b9af3ff6891c19489608c4fd73cb67e28763bfb3671d115e9604a",
+    "radio/logos/station-045.jpg": "c1a34783f96fab65b48065038fd7fbb3020295c0377e350ad7797eace671b065",
+    "radio/logos/station-080.jpg": "066b2a26bccf8c87462d6a0d6bc2ad02332ba77362e5c57c0fe8ae7ec6221311",
+    "radio/logos/station-046.jpg": "50e4a048ea8f19d9577ce94d9721bd18dd8d37f1c19e0b1493cdc9c849e97d6b",
+    "radio/logos/station-044.jpg": "379e369fde9996a8f016ca9f6d6f1f381bced69557bf3187c605d373fd504e5f",
+    "radio/logos/station-058.jpg": "79d32cb69f9da7adfd141317d8309df7fe5bcfa16d4a00164b3785577f8ab4e8",
+    "radio/logos/station-025.jpg": "d316b850f16f55fd216c4f247c7e4eb3a35b3a0e724cd4a5b6679326b804ced0",
+    "radio/logos/station-050.jpg": "336e7939659080e3425f1639bccd66badc348e6193da577cbd33686eca767749",
+    "radio/logos/station-041.jpg": "48050c2f1761d8daf27fc8de5da87d8571f22092f436e3db298b43e20b8a55df",
+    "radio/logos/station-019.jpg": "727b294395a68e9667896e06ac6a1d2d5a60c5a6c7d6047709fa29d9194ad06f",
+    "radio/logos/station-017.jpg": "1caf36933ba3458f45b475aba367a1eaed9d7247e241b645a809bec90c330cd9",
+    "radio/logos/station-008.jpg": "2b154ea4fa9ef45219a24d8e3fdf1c5c9a22063e14e9b08be45af39d745ba9e2",
+    "radio/logos/station-043.jpg": "96332f05d92cbd42711fe6f64fb7cf761b5939acd3654a9c391d22df40885482",
+    "radio/logos/station-081.jpg": "94c1335e189197844f8eed6581ca4f12b928d720bc1c1eae47a46f8916d7c280",
+    "radio/logos/station-070.jpg": "f8b90afe292aa4f3efaba0114d1291187dd757eb9616b89296940413d12189b3",
+    "radio/logos/station-078.jpg": "bf1d997fbc6156bbfce4f1f52ce77011cb2fe145a1ad3faa8d2e97b6b4093686",
+    "radio/logos/station-042.jpg": "d73eaffb49ba7c6d8a01da16adcb4a4397b05de10a5edcf84d60d9e9573ec3cd",
+    "radio/logos/station-023.jpg": "ab78790034a2249338073cb34a2591927aacdff849c3d7c1ed5dcb4cdcc67f42",
+    "radio/logos/station-075.jpg": "61ae3002f5d6be5945eeddf8b034555acef81a05d5c5e4b63ead25da2b9f7610",
+    "radio/logos/station-057.jpg": "679735f10e832af6e00875c4a3ad7511a3457a0f55ccef9a57370224aa297bbc",
+    "radio/logos/station-013.jpg": "e511c07c9be4813b924cc90dbd6bb72dbaccab27ab8b3d921280a58472eb75c7",
+    "radio/logos/station-003.jpg": "1712c5dd9d0b43f53b61b8ac5ce21db1cba97dde1a965c1465de4399e16624e8",
+    "radio/logos/station-071.jpg": "5c9a613138d73795920a0ee897f5a3362c4839349b4257141e9704063483e837",
+    "radio/logos/station-038.jpg": "a00a1918e774f5cba5dfdab905b4a0e71126f36087ad72ceeb65bb3ccb058a8e",
+    "radio/logos/station-054.jpg": "79994ddeb3574f6c4f37173496f043ddf40f880b28f9cf635aaafcb7bf25c697",
+    "radio/logos/station-077.jpg": "4feec425ce1a90bfa197f64711d605332c2d2f948579b933e78fb4f5ef77feb1",
+    "radio/logos/station-074.jpg": "954de882c51d7a37a7b73d654e1d5dec5885c2429f193482169f0968e0681fa5",
+    "radio/logos/station-018.jpg": "b7b0d331ab083f46ec182c4ba2c7d5ed238990baf9242d4a0ebe4c40729427b9",
+    "radio/logos/station-079.jpg": "7cf800139e7d4f0755a04dfa0228ecbc64038ec7f69e75de93179698e7ad2fb8",
+    "radio/logos/station-002.jpg": "0c69bfced17ba548fdfab07a20806ad213b6f4b4ee462ca6c1501754f6f0c756",
+    "radio/logos/station-040.jpg": "43afca6762da45cf3c03d042a2e620d54f9ebd28620e6f85123be9d39c13eea7",
+    "radio/logos/station-072.jpg": "86a8e3603906bacbf2f650354eb399c39ba20931f324b8e6bd6c132f02ef13f0",
+    "radio/logos/station-034.jpg": "8bf7ed9afa7682f8a43e28bcaf301f577abd0965cdcd9b21462c8ea45f454b15",
+    "radio/logos/station-073.jpg": "20676346482d1e45b5898157c3bfc1d0db88aa9081306bd872eb3993ae9c41ce",
+    "radio/logos/station-065.jpg": "51f5936a5765ded7f2ebc31e0e766d2968e743f6e99142e497a2ba142b7fa0d1",
+    "radio/logos/station-047.jpg": "c7923f59de43773347653c6cd6a14421064152e29444325ef00af69e093016d7",
+    "radio/logos/station-068.jpg": "74e611ad993c5f15467e9e40ee14c5bd0c4745328e0816774ebad0bc2fa9dc9e",
+    "radio/logos/station-026.jpg": "17854f4caaec58e79baa39ee15415fa23670943a380883aab843f2670725a393",
+    "radio/logos/station-056.jpg": "5f9d532eae18ebb50b4bdd0b4d9501a752ae8c5b82f9ab969275708198ebcecf",
+    "radio/logos/station-010.jpg": "49c2629bf93f9c8f7c2cd68f545558b5b3ff08ebb87419549a16057bfe789fc8",
+    "radio/logos/station-036.jpg": "242f500ba23661d953c83b2c35ff501ba1d541ab32ea02e1bfa447db3b2985c6",
+    "radio/logos/station-052.jpg": "d5837e0f4fa69ed4635885c591f3441b3ea4722739198b11d446ef1be4e7f08b",
+    "radio/logos/station-067.jpg": "347c2e1fbfa3e2a7559e7436adf79c10cab5c51b481c9ff63f1b46edc44b3091",
+    "radio/logos/station-055.jpg": "73b53375c25116c23ab69db2ca7ad807d5b6ee5a942b2fc1a8ed5628e634e83d",
+    "radio/logos/station-027.jpg": "403bebc49c00236250688004e67ae7b36394c9af8ffd887f8ce942023de2278f",
+    "radio/logos/station-011.jpg": "9f0fb5afb32569d8f742b8409e1c160dc956c3e04aaf3aeb792e3d929fdca417",
+    "radio/logos/station-051.jpg": "19b847ea1d742ef07fc78cb94c38f453ef01aaa8e393e2bdc07982b81250d097",
+    "radio/logos/station-061.jpg": "f4d9f80a6b02ad140b57e47c9fb27c07868c893e1d06495a4fdbd672b1c5331f"
+  },
+  "accepted_music_sources_archive_sha256": "03f375cf61b3a7ba882ce9286050a2ebf47698e5a1942b7ad16ea8ace2ebafb9"
+}

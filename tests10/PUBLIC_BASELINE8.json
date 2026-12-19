@@ -1,0 +1,34 @@
+{
+  "plugin/lib/external_artwork.php": {
+    "public_tag": "v3.2.2",
+    "public_git_blob": "889125074eb6be803802a4ae5d4f2f7210075488",
+    "current_git_blob": "889125074eb6be803802a4ae5d4f2f7210075488",
+    "identical": true
+  },
+  "plugin/lib/artwork.php": {
+    "public_tag": "v3.2.2",
+    "public_git_blob": "a09542237b756c74f968ccc0653bd1ecfc13632b",
+    "current_git_blob": "a09542237b756c74f968ccc0653bd1ecfc13632b",
+    "identical": true
+  },
+  "plugin/lib/audio_cache.php": {
+    "public_tag": "v3.2.2",
+    "public_git_blob": "64f762d8f1494c8ca0e4cdd9296bfb65bd877daa",
+    "current_git_blob": "0f07b34363ad5ed889d99106ecab1fec1c5a697a",
+    "identical": false
+  },
+  "plugin/lib/music_stream.php": {
+    "public_tag": "v3.2.2",
+    "used_in_version10": "DubMusicSource and dub_music_plan prefix",
+    "reason": "Public range reader and virtual FLAC plan reused without functional edits; range serving remains in music10_io.php.",
+    "public_git_blob": "2708e76d851316d25cec5b5ba247de00e5e84859",
+    "extracted_into": "plugin/lib/music10_range_source.php",
+    "prefix_sha256": "780e058a725c9f833ffba98e3e88a2228383bf18a4ec6090b741bc76de90a9fe"
+  },
+  "plugin/lib/mp4_flac.php": {
+    "public_tag": "v3.2.2",
+    "public_git_blob": "81a6a18ac6f9a5628d710d2fb17eb90304e94d16",
+    "current_git_blob": "81a6a18ac6f9a5628d710d2fb17eb90304e94d16",
+    "identical": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "actual_shell_launcher": true,
+  "actual_php_entry": true,
+  "station_used": false,
+  "radio_manifest_fetched": true,
+  "fallback_picture_and_id3_prepared": true,
+  "station_logo_published_separately": true,
+  "host_adapter": "PHP extension/library locations only; production shell and PHP worker unchanged"
+}

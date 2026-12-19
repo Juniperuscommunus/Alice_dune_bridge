@@ -1,0 +1,26 @@
+{
+  "version": "10.0.0-test8",
+  "passed": true,
+  "results": [
+    {
+      "runtime": "PHP53",
+      "kind": "offline",
+      "test": "flac_mp4_php_remux",
+      "passed": true,
+      "pcm_bytes": 88200,
+      "pcm_sha256": "26bb5763d3512cce84fd1088f8871e4a50dded6bc0ef3b02756c9a676dfb6168",
+      "native_plugin_tools": false,
+      "output": ""
+    },
+    {
+      "runtime": "PHP84",
+      "kind": "offline",
+      "test": "flac_mp4_php_remux",
+      "passed": true,
+      "pcm_bytes": 88200,
+      "pcm_sha256": "26bb5763d3512cce84fd1088f8871e4a50dded6bc0ef3b02756c9a676dfb6168",
+      "native_plugin_tools": false,
+      "output": ""
+    }
+  ]
+}

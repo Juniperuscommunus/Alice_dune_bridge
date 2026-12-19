@@ -2,11 +2,12 @@
 /* Native Dune SDK controls. Network work is performed only by service.php. */
 require_once dirname(__FILE__).'/lib/common.php';
 require_once dirname(__FILE__).'/lib/login.php';
+require_once dirname(__FILE__).'/lib/music10_display.php';
 function dub_action($type,$data=null,$params=null) { return array('handler_string_id'=>$type,'data'=>$data,'params'=>$params); }
 function dub_input($id,$extra=array()) { return dub_action('plugin_handle_user_input',null,array_merge(array('control_id'=>$id),$extra)); }
 function dub_label($text,$smart=false) { return array('name'=>'','title'=>null,'kind'=>'label','specific_def'=>array('caption'=>$text),'params'=>$smart?array('smart'=>'1'):array('max_lines'=>'4')); }
 function dub_vgap($pixels) { return array('kind'=>'vgap','specific_def'=>array('vgap'=>(int)$pixels)); }
-function dub_button($id,$caption,$title=null) { return array('name'=>$id,'title'=>$title,'kind'=>'button','specific_def'=>array('caption'=>$caption,'width'=>650,'push_action'=>dub_input($id))); }
+function dub_button($id,$caption,$title=null) { return array('name'=>$id,'title'=>$title===null?'':$title,'kind'=>'button','specific_def'=>array('caption'=>$caption,'width'=>650,'push_action'=>dub_input($id))); }
 function dub_combo($id,$title,$value,$pairs) { return array('name'=>$id,'title'=>$title,'kind'=>'combobox','specific_def'=>array('initial_value'=>$value,'value_caption_pairs'=>$pairs,'width'=>650,'confirm_action'=>dub_input($id))); }
 class DubPluginFw extends DunePluginFw {
     public $data,$tmp,$root,$base;
@@ -108,7 +109,11 @@ class DubPluginFw extends DunePluginFw {
             $pairs=array(); foreach(dub_get($s,'stations',array()) as $d) $pairs[$d['id']]=dub_media_text($d['name'],'Станция');
             $selected=dub_get($this->config(),'station','');
             if(!$pairs) $pairs=array(''=>'Подождите 20 секунд; откройте окно заново');
+            elseif(!isset($pairs[$selected])){$selected='';$pairs=array(''=>'Выберите Станцию')+$pairs;}
             $defs[]=dub_combo('station_select','Яндекс Станция',$selected,$pairs);
+            if($selected!=='' && (empty($s['local_connected']) || dub_get($s,'station_active','')!==$selected))$defs[]=dub_button('station_ip_open','IP Станции: '.dub_get(dub_get($this->config(),'station_ips',array()),$selected,'автоматически'));
+            $defs[]=dub_combo('music_player','Плеер для музыки',dub_get($this->config(),'music_player','hifi'),array('hifi'=>'Внутренний (Hi-Fi)','normal'=>'Внутренний (обычный)'));
+            $defs[]=dub_label('Радио всегда воспроизводится обычным внутренним плеером.');
             $defs[]=dub_button('details','Состояние');
             $defs[]=dub_button('bridge_connect','Включить мост');
             $defs[]=dub_button('bridge_disconnect','Отключить мост');
@@ -141,7 +146,13 @@ class DubPluginFw extends DunePluginFw {
         if(!$live) $s=array_merge($s,array('local_connected'=>false,'scenario_live_ready'=>false,'bridge'=>false,'stage'=>'idle','runtime_probe'=>array()));
         $defs=array($this->statusLine($live?'green':'yellow',$live?'Служба работает':'Запуск службы: подождите 20 секунд и обновите'));
         $defs[]=$this->statusLine(!empty($s['account'])?'green':'red',!empty($s['account'])?'Аккаунт подключён':'Войдите в аккаунт Яндекс');
-        $defs[]=$this->statusLine(!empty($s['local_connected'])?'green':'yellow',!empty($s['local_connected'])?'Станция на связи':'Станция: подключение, подождите до 20 секунд');
+        $stationCode=dub_get($s,'local_code','');
+        $stationErrors=array('STATION_ID_MISMATCH'=>'Выбранная Станция не найдена среди обнаруженных устройств. Включите журнал и нажмите «Обновить» через 15 секунд.',
+            'STATION_NOT_FOUND'=>'Станция не обнаружена в локальной сети. Проверьте её питание и подключение к сети.',
+            'STATION_SELECT_REQUIRED'=>'Выберите Станцию в настройках.', 'STATION_NO_DEVICES'=>'В аккаунте не найдены поддерживаемые Станции.',
+            'STATION_AUTH_REQUIRED'=>'Для связи со Станцией войдите в аккаунт Яндекс.');
+        $stationText=dub_get($stationErrors,$stationCode,'Станция: подключение, подождите до 20 секунд');
+        $defs[]=$this->statusLine(!empty($s['local_connected'])?'green':(isset($stationErrors[$stationCode])?'red':'yellow'),!empty($s['local_connected'])?'Станция на связи':$stationText);
         $defs[]=$this->statusLine(!empty($s['scenario_live_ready'])?'green':'yellow',!empty($s['scenario_live_ready'])?'Сценарии: приём команд готов':'Сценарии: подключение, подождите 10 секунд');
         $probe=dub_get(dub_get($s,'runtime_probe',array()),'code','');
         $defs[]=$this->statusLine($probe==='DUNE_READY'?'green':($probe===''?'yellow':'red'),$probe==='DUNE_READY'?'Dune готова':($probe===''?'Dune: ожидаем проверку':$this->duneErrorText($probe)));
@@ -165,7 +176,7 @@ class DubPluginFw extends DunePluginFw {
             dub_label('1. Название: «Подключение к Дуне». Если → Я скажу: «Подключись к Дуне». Тогда → Станция → Выполнить команду: «ничего не делай!»'),
             dub_label('2. Название: «Отключение от Дуни». Если → Я скажу: «Отключись от Дуни». Тогда → Станция → Выполнить команду: «ничего не делай?»'),
             dub_label('Знаки ! и ? в конце команд обязательны: они различают подключение и отключение. Сохраните оба сценария.'),
-            dub_label('Произнесите фразу подключения или запустите сценарий кнопкой ▶ на телефоне. Затем включайте музыку, Мою волну или радио обычными командами Алисе. При подготовке потока подождите до 120 секунд.'),
+            dub_label('Произнесите фразу подключения или запустите сценарий кнопкой ▶ на телефоне. Затем включайте музыку, Мою волну или радиостанции обычными командами Алисе.'),
             dub_label('После перезагрузки мост ждёт нового подключения. Return — закрыть это окно.'));
     }
     function stageText($s) {
@@ -182,6 +193,8 @@ class DubPluginFw extends DunePluginFw {
         return $text;
     }
     function failureText($code,$diagnostic=true) {
+        $music10=array('M10_STATION_CLOCK_UNCONFIRMED'=>'Станция не подтвердила синхронизацию. Музыка на Дуне продолжается; сохраните журнал.','M10_WORKER_NO_ACK'=>'Не удалось запустить фоновую загрузку музыки. Сохраните журнал.','M10_PHP_NOT_FOUND'=>'Не найден PHP-интерпретатор прошивки.','M10_STORAGE'=>'Недостаточно места для музыкального буфера.','M10_AUTH_REQUIRED'=>'Войдите в аккаунт Яндекс в настройках плагина.','M10_SOURCE_CHANGED'=>'Источник изменился при загрузке. Смешивание аудиоданных остановлено.','M10_NETWORK'=>'Не удалось продолжить загрузку музыки после повторных попыток.');
+        if(isset($music10[$code]))return $music10[$code];
         if($code==='STATION_NEXT_TIMEOUT')return 'Станция не подтвердила смену песни. Отключите и подключите мост повторно.';
         if($code==='RADIO_SOURCE_TIMEOUT')return 'Станция не передала доступную ссылку на радиопоток. Повторите выбор станции.';
         $m=array('DUNE_NEXT_TRACK_TIMEOUT'=>'Не получен следующий трек; звук возвращён на Станцию','DUNE_STOPPING'=>'Штатный плеер не завершил остановку. Если часы не исчезают, перезагрузите Dune',
@@ -286,16 +299,62 @@ class DubPluginFw extends DunePluginFw {
         $r=dub_read($this->tmp.'/active.json');
         if(empty($r['generation']) || !preg_match('/^[a-f0-9]{32}$/',$r['generation']) || dub_get($r,'expires',0)<time()) return null;
         $used=(string)@file_get_contents($this->tmp.'/active.used');
-        if($used===$r['generation']) return null;
+        $receipt=dub_get($r,'launch_token',$r['generation']);
+        if(!is_string($receipt) || !preg_match('/^[a-f0-9]{32}$/D',$receipt))return null;
+        if($used===$receipt) return null;
         $playlist=dub_get($r,'kind')==='playlist';
         if($playlist) {
             $path=substr(dub_get($r,'url',''),strlen($this->base));
             if(strpos(dub_get($r,'url',''),$this->base)!==0 || !preg_match('~^playlist/[a-f0-9]{32}\.m3u$~D',$path)) return null;
         } elseif(strpos(dub_get($r,'url',''),$this->base.'audio/'.$r['generation'].'.')!==0) return null;
-        dub_write($this->tmp.'/active.used',$r['generation']);
+        dub_write($this->tmp.'/active.used',$receipt);
         // The caption contains only music metadata. Ownership uses the unique loopback URL.
-        if($playlist) return dub_action('playlist_play',array('url'=>dub_private_media_url($r['url']),'start_index'=>0));
+        if($playlist) {
+            // Use the same native music context as the public release. The
+            // service publishes separate JPEG/tags; VOD OSD and key maps do
+            // not participate in music playback.
+            return dub_action('playlist_play',array('url'=>dub_private_media_url($r['url']),
+                'start_index'=>(int)dub_get($r,'start_index',0)));
+        }
         return dub_action('launch_media_url',array('url'=>dub_private_media_url($r['url']),'caption'=>$r['caption'],'play_in_background'=>false,'internal_player_only'=>true));
+    }
+    function vodInfo($media) {
+        if(!preg_match('/^([a-f0-9]{32}):([0-9]{1,3})$/D',(string)$media,$m))throw new Exception('M10_QUEUE');
+        $q=dub_read($this->tmp.'/queue-'.$m[1].'.json');$start=(int)$m[2];
+        if(dub_get($q,'expires',0)<time() || !isset($q['slots'][$start]))throw new Exception('M10_QUEUE');
+        $series=array();foreach($q['slots'] as $i=>$key){
+            $params=!empty($q['hifi'])?'engine:3,show_in_recent:0,save_watch_history:0':'show_in_recent:0,save_watch_history:0';
+            $url=$this->base.'audio/'.$key.'.'.$q['ext'].'|||dune_params|||'.$params;
+            $series[]=array('name'=>dub_get(dub_get($q,'titles',array()),$i,'Музыка'),'playback_url'=>$url,'playback_url_is_stream_url'=>true);
+        }
+        // Native r25 rejects a whitespace VOD title before opening any stream.
+        // Keep a valid music caption; never use the application name here.
+        return array('name'=>'Музыка','series'=>$series,'initial_series_ndx'=>$start,'initial_position_ms'=>0,'advert_mode'=>true,'actions'=>$this->musicActions($m[1],''),'timer'=>array('delay_ms'=>300),'ip_address_required'=>true,'valid_time_required'=>false);
+    }
+    function musicActions($queue,$shown) {
+        $actions=array();foreach(array('key_fwd','key_rew','key_slow','key_left','key_right','key_search','key_0','key_1','key_2','key_3','key_4','key_5','key_6','key_7','key_8','key_9') as$key)$actions[$key]=dub_input('music10_block_seek');
+        $actions['key_pause']=dub_input('music10_pause');$actions['key_play']=dub_input('music10_play');$actions['key_stop']=dub_input('music10_stop');$actions['key_return']=dub_input('music10_stop');$actions['key_top_menu']=dub_input('music10_stop');$actions['key_next']=dub_input('music10_next');$actions['key_prev']=dub_input('music10_prev');
+        $actions['timer']=dub_input('music10_cover_tick',array('cover_queue'=>$queue,'cover_shown'=>$shown));
+        return $actions;
+    }
+    function coverTick($in) {
+        clearstatcache();
+        $queue=(string)dub_get($in,'cover_queue','');$shown=(string)dub_get($in,'cover_shown','');
+        if(!preg_match('/^[a-f0-9]{32}$/D',$queue))return null;
+        $q=dub_read($this->tmp.'/queue-'.$queue.'.json');
+        if(dub_get($q,'expires',0)<time())return dub_action('plugin_update_osd',array('components'=>array()));
+        $row=dub_read($this->tmp.'/music10-display.json');$name='';$generation='';
+        if(dub_get($row,'queue')===$queue && dub_get($row,'expires',0)>=time() && in_array(dub_get($row,'generation'),(array)dub_get($q,'slots',array()),true)) {
+            $generation=dub_get($row,'generation','');
+            if(m10_display_image($this->tmp,dub_get($row,'image',''))!=='')$name=$row['image'];
+        }
+        $key=$generation.':'.$name;
+        if($key===$shown)return dub_action('change_behaviour',array('timer'=>array('delay_ms'=>500)));
+        $post=dub_action('change_behaviour',array('timer'=>array('delay_ms'=>500),'actions'=>$this->musicActions($queue,$key)));
+        $components=array();
+        if($name!=='')$components[]=array('x'=>690,'y'=>180,'image_url'=>$this->base.'cover/'.$name,'image_width'=>540,'image_height'=>540);
+        dub_debug('music10_cover_osd',array('ready'=>$name!=='','generation'=>$generation));
+        return dub_action('plugin_update_osd',array('components'=>$components,'post_action'=>$post));
     }
     function queueProbeDefs() {
         $s=dub_read($this->tmp.'/queue-probe.json');
@@ -410,6 +469,10 @@ class DubPluginFw extends DunePluginFw {
     }
 
     function handle($in) {
+        $m10id=dub_get($in,'control_id','');
+        if($m10id==='music10_block_seek')return null;
+        if($m10id==='music10_cover_tick')return $this->coverTick($in);
+        if(in_array($m10id,array('music10_stop','music10_next','music10_prev','music10_pause','music10_play'),true)){dub_write($this->tmp.'/music10-control.json',array('command'=>substr($m10id,8)));return null;}
         $id=dub_get($in,'control_id','');
         DubDebug::init($this->data,$this->tmp);
         if($id==='debug_folder_refresh'){$defs=$this->debugFolderDefs();$defs[]=dub_button('debug_folder_close','ОК');return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));}
@@ -457,6 +520,12 @@ class DubPluginFw extends DunePluginFw {
         if($id==='details_refresh') return $this->poll('details');
         if($id==='poll') return $this->poll(dub_get($in,'page','account'),dub_get($in,'view_hash',''));
         if($id==='account_refresh' || $id==='station_status') return $this->poll('account');
+        if($id==='music_player') {
+            $value=dub_get($in,'music_player','');
+            if(!in_array($value,array('hifi','normal'),true))return null;
+            dub_config_patch($this->data,array('music_player'=>$value));
+            return dub_action('reset_controls',array('defs'=>$this->accountDefs(),'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
+        }
         if($id==='autostart') {
             $c=dub_config_patch($this->data,array('autostart'=>dub_get($in,'autostart','yes')==='yes'));
             if($c['autostart']) $this->start();
@@ -485,6 +554,28 @@ class DubPluginFw extends DunePluginFw {
             return dub_action('reset_controls',array('defs'=>$defs,'keep_inner_state'=>false,'initial_sel_ndx'=>-1));
         }
         if($id==='station_refresh') { $this->request($id); return $this->poll('account'); }
+        if($id==='station_ip_open') {
+            $stationId=dub_get($this->config(),'station','');$ip=dub_get(dub_get($this->config(),'station_ips',array()),$stationId,'');$parts=$ip!==''?explode('.',$ip):array('','','','');
+            $defs=array(dub_label('Адрес запоминается для выбранной Станции. Четыре числа IPv4: вводите цифры пультом, Enter подтверждает число. Return  сохранить и выйти. Все поля пустые  автоматический поиск.'));
+            foreach(array('Первое число','Второе число','Третье число','Четвёртое число') as $n=>$label)
+                $defs[]=array('name'=>'station_ip_'.$n,'title'=>$label,'kind'=>'text_field','specific_def'=>array('initial_value'=>dub_get($parts,$n,''),'numeric'=>true,'password'=>false,'has_osk'=>false,'width'=>180));
+            $data=array('title'=>'Адрес Станции','defs'=>$defs,'close_by_return'=>false,'preferred_width'=>1100,'actions'=>array('key_return'=>dub_input('station_ip_save',array('station_id'=>$stationId))));
+            return dub_action('show_dialog',$data);
+        }
+        if($id==='station_ip_save') {
+            require_once dirname(__FILE__).'/lib/wire.php';
+            $stationId=dub_get($in,'station_id','');$ip=trim((string)dub_get($in,'station_ip',''));
+            if(array_key_exists('station_ip_0',$in)){
+                $parts=array();$empty=true;$valid=true;
+                for($n=0;$n<4;$n++){$part=trim((string)dub_get($in,'station_ip_'.$n,''));if($part!=='')$empty=false;if(!preg_match('/^[0-9]{1,3}$/D',$part) || (int)$part>255)$valid=false;$parts[]=(string)(int)$part;}
+                $ip=$empty?'':($valid?implode('.',$parts):'invalid');
+            }
+            if($stationId==='' || $stationId!==dub_get($this->config(),'station',''))return null;
+            if($ip!=='' && !DubDNS::validEndpoint(array('host'=>$ip,'port'=>1961,'device_id'=>'validation','platform'=>'validation')))
+                return dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Адрес Станции','msg_lines'=>array('Введите четыре числа от 0 до 255 для локального IP. Для автоматического поиска оставьте все четыре поля пустыми.')));
+            $ips=dub_get($this->config(),'station_ips',array());if($ip==='')unset($ips[$stationId]);else $ips[$stationId]=$ip;
+            dub_config_patch($this->data,array('station_ips'=>$ips));$this->request('station_ip_update',$stationId);return dub_action('close_dialog_and_run',array('post_action'=>dub_input('account_refresh')));
+        }
         if($id==='station_select') {
             $selected=dub_get($in,'station_select',''); $known=false;
             foreach(dub_get($this->status(),'stations',array()) as $station) if($station['id']===$selected) $known=true;
@@ -503,8 +594,9 @@ class DubPluginFw extends DunePluginFw {
             if($op===PLUGIN_OP_GET_FOLDER_VIEW || $op===PLUGIN_OP_GET_NEXT_FOLDER_VIEW) {
                 $out=array('multiple_views_supported'=>false,'archive'=>null,'view_kind'=>PLUGIN_FOLDER_VIEW_CONTROLS,
                     'data'=>array('defs'=>$this->rootDefs(),'initial_sel_ndx'=>0));
-            } elseif($op===PLUGIN_OP_HANDLE_USER_INPUT) $out=$this->handle(dub_get($ctx,'input_data',array()));
-        } catch(Exception $e) { DubDebug::exception('ui_error',$e); $error=dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Alice Dune bridge','msg_lines'=>array('Не удалось открыть данные плагина. Проверьте наличие постоянного хранилища.'))); }
+            } elseif($op==='get_vod_info') { $input=dub_get($ctx,'input_data','');$out=$this->vodInfo(is_array($input)?dub_get($input,'media_url',''):$input); }
+            elseif($op===PLUGIN_OP_HANDLE_USER_INPUT) $out=$this->handle(dub_get($ctx,'input_data',array()));
+        } catch(Exception $e) { DubDebug::exception('ui_error',$e); $error=dub_action('plugin_show_error',array('fatal'=>false,'title'=>'Alice Dune bridge','msg_lines'=>array($e->getMessage()==='M10_QUEUE'?'Не удалось открыть музыкальную очередь. Сохраните журнал.':(in_array($e->getMessage(),array('storage_write','storage_unavailable','config_lock'),true)?'Нет доступа к хранилищу настроек плагина.':'Ошибка плагина. Сохраните журнал для диагностики.')))); }
         $r=array('has_data'=>$out!==null,'plugin_cookies'=>dub_get($ctx,'plugin_cookies'), 'is_error'=>$error!==null,'error_action'=>$error);
         if($out!==null) { $r['data_type']=$this->get_out_type_code($op); $r['data']=$out; }
         return json_encode($r);

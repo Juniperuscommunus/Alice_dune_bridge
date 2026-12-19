@@ -7,6 +7,7 @@ require_once dirname(__FILE__).'/lib/lease_gc.php';
 require_once dirname(__FILE__).'/lib/yandex.php';
 require_once dirname(__FILE__).'/lib/wire.php';
 require_once dirname(__FILE__).'/lib/bridge.php';
+require_once dirname(__FILE__).'/lib/media_bridge.php';
 require_once dirname(__FILE__).'/lib/scenarios.php';
 require_once dirname(__FILE__).'/lib/login.php';
 require_once dirname(__FILE__).'/lib/queue_probe.php';
@@ -170,6 +171,10 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 $scenarioCode='SCENARIO_BASELINE';
             } elseif($op==='phone_test_end') {
                 $phoneTestUntil=0; $phoneTestPending=false; $historyReady=false; $nextHistory=0; $historyTries=0; $liveReceiver=new DubScenarioLive();
+            } elseif($op==='station_ip_update') {
+                if(dub_get($req,'id','')!==dub_get($config,'station',''))continue;
+                dub_service_disconnect($bridge,$local,$cloud);$bridge=null;$station=null;
+                @unlink($data.'/station-endpoint.json');$nextCloud=0;$nextLocal=0;$localFailures=0;
             } elseif($op==='station_refresh' || $op==='station_retry') { $nextInventory=0; if(!$local) { $nextLocal=0; $localFailures=0; } }
             elseif($op==='bridge_connect' || $op==='bridge_disconnect') {
                 $commands[]=array('action'=>$op==='bridge_connect'?'connect':'disconnect','source'=>'button');
@@ -234,14 +239,22 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
                 $localPhase='discovery'; $id=$station['quasar_info']['device_id'];
                 $hint=dub_read($data.'/station-endpoint.json');
                 if(dub_get($hint,'station')!==$station['id'] || dub_get($hint,'expires',0)<time() || DubDNS::canonicalId(dub_get($hint,'device_id',''))!==DubDNS::canonicalId($id) || dub_get($hint,'platform')!==$station['quasar_info']['platform']) $hint=array();
+                $manualHint=DubDNS::configuredHint($config,$station);if($manualHint)$hint=$manualHint;
                 $found=DubDNS::discover(4,$id,$hint); $dev=DubDNS::matchDevice($found,$id);
+                $identity=DubDNS::identityDiagnostic($found,$id,$station['quasar_info']['platform']);$identity['manual_address']=!empty($manualHint);
+                DubDebug::write('station_discovery',$identity);
+                if(!$dev && $manualHint) {
+                    $probeErrno=0;$probeError='';$probeSocket=@stream_socket_client('tcp://'.$manualHint['host'].':1961',$probeErrno,$probeError,1.5);
+                    DubDebug::write('station_discovery',array('code'=>'STATION_DIRECT_PORT','reachable'=>is_resource($probeSocket),'errno'=>(int)$probeErrno,'port'=>1961));
+                    if(is_resource($probeSocket))fclose($probeSocket);
+                }
                 if(!$dev) throw new Exception($found?'station_id_mismatch':'station_not_found');
                 if($dev['platform']!==$station['quasar_info']['platform']) throw new Exception('station_platform');
                 $dev['device_id']=$id; $localPhase='token'; $token=$y->token($dev); $localPhase='socket';
                 $local=new DubWebSocket('wss://'.$dev['host'].':'.$dev['port'],$root.'/certs/cacert.pem',true);
                 $cache=$dev; $cache['station']=$station['id']; $cache['expires']=time()+86400; dub_write($data.'/station-endpoint.json',$cache);
                 $send=function($payload) use (&$local,&$token) { if(!$local) throw new Exception('station_lost'); $local->send(array('conversationToken'=>$token,'id'=>dub_uuid(),'payload'=>$payload,'sentTime'=>round(microtime(true)*1000))); };
-                $bridge=new DubBridge($dune,$y,$send,$data,$tmp,$station['id']); $localBroken=false; $bufferedLocal=array(); $send(array('command'=>'softwareVersion')); $localFailures=0; $lastPing=0; $localError=''; dub_diagnostic($tmp,'station_connected');
+                if(!$bridge || $bridge->deviceId!==$station['id'])$bridge=new DubMediaBridge($dune,$y,$send,$data,$tmp,$station['id']);else $bridge->send=$send; $localBroken=false; $bufferedLocal=array(); $send(array('command'=>'softwareVersion')); $localFailures=0; $lastPing=0; $localError=''; dub_diagnostic($tmp,'station_connected');
             } catch(Exception $e) { DubDebug::exception('service_exception',$e);
                 $localError=dub_station_error($e,$localPhase);
                 if($local) $local->close(); $local=null;
@@ -256,7 +269,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
             foreach($messages as $msg) { if($bridge) $bridge->update($msg); }
             if(microtime(true)-$lastPing>3) { $send(array('command'=>'ping')); $lastPing=microtime(true); }
         } catch(Exception $e) { DubDebug::exception('service_exception',$e);
-            if($bridge) { try { $bridge->disconnect('station_lost'); } catch(Exception $ignored) {} }
+            if($bridge) { try { $bridge->connectionLost(); } catch(Exception $ignored) {} }
             $local->close(); $local=null; $token=null; $nextLocal=microtime(true)+2; $localError='STATION_CONNECTION_LOST';
         }
     }
@@ -277,7 +290,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
             $cloudPrimed=false;
             $kept=array(); foreach($commands as $command) if($command['source']==='button') $kept[]=$command; $commands=$kept;
             $cloud->close(); $cloud=null; $nextCloud=microtime(true)+2; $historyReady=false; $historyTries=0; $scenarioCode='SCENARIO_CLOUD_LOST';
-            if($bridge && $bridge->enabled) { try { $bridge->disconnect('network_retry'); } catch(Exception $ignored) {} }
+            if($bridge && $bridge->enabled) { try { $bridge->connectionLost(); } catch(Exception $ignored) {} }
         }
     }
     if($cloud && $station && !$historyReady && microtime(true)>$nextHistory) {
@@ -335,7 +348,7 @@ while(!$stop && !is_file($control.'/stop.flag') && !is_file($tmp.'/stop.flag')) 
     $ynisonProbe->tick($station?$station['id']:'',$bridge && ($bridge->enabled || $bridge->restoring),$local!==null && !$localBroken);
     if(microtime(true)-$lastStatus>0.5) { dub_service_status($tmp,$config,$y,$stations,$station,$local,$cloud,$bridge,$loginState,$statusError); $lastStatus=microtime(true); }
     if(time()-$lastGC>60) {
-        if($bridge && $bridge->enabled) $dune->refreshQueue();
+        if($bridge && $bridge->enabled) $bridge->dune->refreshQueue();
         $leaseGC=dub_collect_leases($tmp,time()); dub_cover_collect($tmp);
         foreach((array)glob($tmp.'/stream-*.json') as $p) if(filemtime($p)<time()-21600) @unlink($p);
         $currentCache='';
