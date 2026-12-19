@@ -1,0 +1,353 @@
+{
+  "version": "4.0.0",
+  "passed": true,
+  "runtime": "PHP 5.3.29 (cli) (built: Dec 15 2026 22:54:28) ",
+  "hardware_tested": false,
+  "results": [
+    {
+      "test": "plugin/bin/artwork_cleanup.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/bin/artwork_cleanup.php\n"
+    },
+    {
+      "test": "plugin/bin/preflight.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/bin/preflight.php\n"
+    },
+    {
+      "test": "plugin/cgi/audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/cgi/audio.php\n"
+    },
+    {
+      "test": "plugin/cgi/cover.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/cgi/cover.php\n"
+    },
+    {
+      "test": "plugin/cgi/playlist.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/cgi/playlist.php\n"
+    },
+    {
+      "test": "plugin/cgi/qr.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/cgi/qr.php\n"
+    },
+    {
+      "test": "plugin/lib/artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/artwork.php\n"
+    },
+    {
+      "test": "plugin/lib/audio_cache.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/audio_cache.php\n"
+    },
+    {
+      "test": "plugin/lib/bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/bridge.php\n"
+    },
+    {
+      "test": "plugin/lib/common.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/common.php\n"
+    },
+    {
+      "test": "plugin/lib/debug.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/debug.php\n"
+    },
+    {
+      "test": "plugin/lib/external_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/external_artwork.php\n"
+    },
+    {
+      "test": "plugin/lib/hls.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/hls.php\n"
+    },
+    {
+      "test": "plugin/lib/lease_gc.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/lease_gc.php\n"
+    },
+    {
+      "test": "plugin/lib/login.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/login.php\n"
+    },
+    {
+      "test": "plugin/lib/media_bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/media_bridge.php\n"
+    },
+    {
+      "test": "plugin/lib/mp3_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/mp3_metadata.php\n"
+    },
+    {
+      "test": "plugin/lib/mp4_flac.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/mp4_flac.php\n"
+    },
+    {
+      "test": "plugin/lib/music10.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10.php\n"
+    },
+    {
+      "test": "plugin/lib/music10_display.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10_display.php\n"
+    },
+    {
+      "test": "plugin/lib/music10_format.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10_format.php\n"
+    },
+    {
+      "test": "plugin/lib/music10_io.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10_io.php\n"
+    },
+    {
+      "test": "plugin/lib/music10_progressive.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10_progressive.php\n"
+    },
+    {
+      "test": "plugin/lib/music10_range_source.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/music10_range_source.php\n"
+    },
+    {
+      "test": "plugin/lib/network_journal.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/network_journal.php\n"
+    },
+    {
+      "test": "plugin/lib/queue.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/queue.php\n"
+    },
+    {
+      "test": "plugin/lib/queue_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/queue_probe.php\n"
+    },
+    {
+      "test": "plugin/lib/radio_artwork.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/radio_artwork.php\n"
+    },
+    {
+      "test": "plugin/lib/radio_bridge.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/radio_bridge.php\n"
+    },
+    {
+      "test": "plugin/lib/radio_jobs.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/radio_jobs.php\n"
+    },
+    {
+      "test": "plugin/lib/radio_metadata.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/radio_metadata.php\n"
+    },
+    {
+      "test": "plugin/lib/radio_transport.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/radio_transport.php\n"
+    },
+    {
+      "test": "plugin/lib/scenarios.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/scenarios.php\n"
+    },
+    {
+      "test": "plugin/lib/stream_status.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/stream_status.php\n"
+    },
+    {
+      "test": "plugin/lib/wire.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php\n"
+    },
+    {
+      "test": "plugin/lib/yandex.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/yandex.php\n"
+    },
+    {
+      "test": "plugin/lib/ynison_probe.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/ynison_probe.php\n"
+    },
+    {
+      "test": "plugin/main.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/main.php\n"
+    },
+    {
+      "test": "plugin/music10_worker.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/music10_worker.php\n"
+    },
+    {
+      "test": "plugin/prepare_audio.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/prepare_audio.php\n"
+    },
+    {
+      "test": "plugin/service.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/service.php\n"
+    },
+    {
+      "test": "plugin/vendor/qrcode.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/vendor/qrcode.php\n"
+    },
+    {
+      "test": "plugin/write_network_log.php",
+      "passed": true,
+      "output": "No syntax errors detected in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/write_network_log.php\n"
+    },
+    {
+      "test": "engine.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":2522,\"natural_transitions\":300,\"native_seek_calls\":0,\"native_next_calls\":0,\"native_launches\":1}\n"
+    },
+    {
+      "test": "engine.php normal",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":2522,\"natural_transitions\":300,\"native_seek_calls\":0,\"native_next_calls\":0,\"native_launches\":1}\n"
+    },
+    {
+      "test": "controls.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"blocked_seek_keys\":16,\"pause_enabled\":true,\"stop_delivered\":true,\"controlled_playback_action\":true}\n"
+    },
+    {
+      "test": "cache.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"buffer_waits\":1,\"bytes\":270004,\"range_exact\":true,\"head_no_body\":true}\n"
+    },
+    {
+      "test": "compatibility.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"active_runtime_preferred\":true,\"alternate_layout_supported\":true,\"worker_ack_timeout\":true}\n"
+    },
+    {
+      "test": "worker.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"audio_php_started\":true,\"missing_account_reported\":true,\"cover_independent\":true}\n"
+    },
+    {
+      "test": "discovery.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"multicast_failure_reproduced\":true,\"targeted_query_matches_identity\":true,\"wrong_identity_rejected\":true}\n"
+    },
+    {
+      "test": "artwork5.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":13,\"real_artwork_publisher\":true,\"native_reset_reproduced\":true,\"prefetch_and_late_images\":true}\n"
+    },
+    {
+      "test": "artwork6.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":40,\"real_artwork_publisher\":true,\"native_reset_reproduced\":true,\"prefetch_and_late_images\":true}\n"
+    },
+    {
+      "test": "player6.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"ordinary_engine3_omitted\":true,\"hifi_preserved\":true,\"native_queue_both_modes\":true,\"old_firmware_still_blocked\":true,\"realtek_hardware_tested\":false}\n"
+    },
+    {
+      "test": "portable6.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"decoder_modes\":2,\"php_int_size\":8,\"separate_image_action\":true,\"valid_transition_title\":true,\"realtek_hardware_tested\":false}\n"
+    },
+    {
+      "test": "format6.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"flac_first\":true,\"flac_mp4_preserved\":true,\"mp3_fallback_only\":true,\"diagnostic_without_urls\":true}\n"
+    },
+    {
+      "test": "format8.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"silent_downgrade_rejected\":true,\"wrapped_lossless_reached\":true,\"mp3_fallback_last\":true}\n"
+    },
+    {
+      "test": "receipt8.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"fresh_receipt_accepted\":true,\"duplicate_ignored\":true}\n"
+    },
+    {
+      "test": "playlist9.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":20,\"hardware_tested\":false}\n"
+    },
+    {
+      "test": "opening10.php hifi",
+      "passed": true,
+      "output": "{\"passed\":true,\"checks\":22,\"hardware_tested\":false}\n"
+    },
+    {
+      "test": "tests/json.php",
+      "passed": true,
+      "output": "PASS signed 64-bit and ten-digit integer tokens remain exact strings\nPASS normal JSON scalar types and decimal/exponent numbers remain unchanged\nPASS numeric keys and quoted or escaped numeric text remain untouched\nPASS large Glagol-shaped appState parses without recursive string matching\nPASS large escaped strings do not consume the native regex stack\nPASS whitespace and nested array/object integer values preserve precision\nPASS integer preservation cannot repair invalid number syntax\nPASS truncated strings, invalid escapes, non-string inputs and scalar roots fail closed\nPASS JSON parsing works even with a tiny PCRE recursion limit\nPASS private file read uses the same stack-safe JSON path\nTOTAL 10 JSON parser checks passed\n"
+    },
+    {
+      "test": "tests/dune_probe.php",
+      "passed": true,
+      "output": "PASS documented XML fields pass the compatibility probe\nPASS read-only status snapshot does not require a command execution marker\nPASS mutating commands still require explicit success or timeout\nPASS explicit failed status is never accepted\nPASS unknown model admitted by actual capabilities\nPASS missing product ID does not block capable Dune\nPASS firmware below r22 stays blocked\nPASS unrecognized firmware branch stays blocked\nPASS missing firmware has its own reason\nPASS protocol below five stays blocked\nPASS eight target identifiers are accepted by the classifier without claiming hardware validation\nPASS local HTTP refusal is distinct from model validation\nPASS local timeout is distinct from firmware rejection\nPASS unexpected HTTP content never leaks into diagnostics\nPASS probe only reads status and never starts or stops playback\nPASS discovery and local WebSocket failures remain distinguishable\nPASS unrecognized Station errors do not leak exception messages\nPASS identity diagnostics reject URL-shaped payloads\nTOTAL 18 Dune probe checks passed\n"
+    },
+    {
+      "test": "tests/dialogs202.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.8 checks passed\n"
+    },
+    {
+      "test": "tests/bridge_dialog209.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.8 checks passed\nTOTAL 12 bridge feedback 2.0.9 checks passed\n"
+    },
+    {
+      "test": "tests/qr_login.php",
+      "passed": true,
+      "output": "PASS QR API flow produces a PNG before account confirmation\nPASS QR progress includes every preparation step\nPASS QR flow uses upstream endpoints without a password\nPASS QR request preserves upstream field names\nPASS CSRF parsing accepts equivalent spacing and quotes\nPASS changed login page has an actionable safe error\nPASS missing login track has an explicit error\nPASS missing QR link has an explicit error\nPASS HTTP errors keep status without response bodies\nPASS network errors distinguish DNS timeout and TLS\nPASS raw exceptions cannot enter login diagnostics\nPASS login click records a correlated request before starting the worker\nPASS double login click does not replace a pending request\nPASS pending login shows preparation rather than only disconnected account\nPASS QR preparation reserves image space before the native dialog opens\nPASS QR uses a native Dune resource instead of CGI/HTTP\nPASS native QR image is present for the renderer\nPASS tall QR reserves its full height before any following text or button\nPASS QR URL and CSRF are absent from UI action JSON\nPASS QR appearance updates controls without closing or reopening the dialog\nPASS unchanged QR rearms only the timer without repainting controls\nPASS failed QR request shows its diagnostic code on screen\nPASS login error remains readable without a timer\nPASS failed login can be retried immediately\nPASS worker startup failure cannot look like silent unconfirmed login\nPASS cancel targets the current QR session\nPASS cancel cleanup removes private and rendered QR images\nPASS connected account shows a user-facing Dune failure without internal codes\nPASS connected account status never refreshes or closes itself\nPASS manual refresh shows the latest stored status and stays open\nPASS Station selector has no timer that could interrupt its dropdown\nPASS Station selection persists immediately without changing autostart or scheduling a dialog replacement\nPASS UDP fallback diagnostics expose only backend enums and numeric errors\nPASS voice receipt and application are visible in the stable status window\nPASS runtime diagnostics cannot render arbitrary codes or URL-shaped identities\nTOTAL 35 QR regression checks passed\n"
+    },
+    {
+      "test": "tests4/radio319.php",
+      "passed": true,
+      "output": "TOTAL 14 radio launch/recovery checks passed\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\n"
+    },
+    {
+      "test": "tests4/radio_transport321.php",
+      "passed": true,
+      "output": "TOTAL 30 radio transport and expiry checks passed\n"
+    },
+    {
+      "test": "tests4/radio303.php",
+      "passed": true,
+      "output": "TOTAL 458 radio 3.0.7 checks passed\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\nPHP Notice:  Undefined index: appState in /home/runner/work/Alice_dune_bridge/Alice_dune_bridge/plugin/lib/wire.php on line 284\n"
+    },
+    {
+      "test": "tests4/routing.php",
+      "passed": true,
+      "output": "TOTAL 29 hybrid routing and restoration checks passed\n"
+    },
+    {
+      "test": "tests4/ui.php",
+      "passed": true,
+      "output": "TOTAL 24 UI 3.1.8 checks passed\nTOTAL 35 UI checks passed\n"
+    }
+  ]
+}
